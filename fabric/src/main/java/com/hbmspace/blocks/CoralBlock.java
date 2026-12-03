@@ -19,19 +19,11 @@
 
 package com.hbmspace.blocks;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 
 public class CoralBlock extends WaterPlantBlock {
-    public static final MapCodec<CoralBlock> CODEC = simpleCodec(CoralBlock::new);
-
-    @Override
-    protected MapCodec<? extends CoralBlock> codec() {
-        return CODEC;
-    }
-
     private static final Direction[] SEARCH = {
         Direction.NORTH,
         Direction.SOUTH,
