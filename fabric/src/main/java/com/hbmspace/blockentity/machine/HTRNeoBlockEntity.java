@@ -81,7 +81,7 @@ public class HTRNeoBlockEntity extends CooledAcceleratorBlockEntity
     public float rotorSpeed;
     public float soundtime;
 
-    private boolean attached;
+    private final PropulsionHandler.Attachment attachment = new PropulsionHandler.Attachment(this);
     public boolean isOn;
     public int fuelCost;
     public float thrustAmount;
@@ -98,13 +98,13 @@ public class HTRNeoBlockEntity extends CooledAcceleratorBlockEntity
     public void onGraphLoad(ServerLevel server) {
         if (!CelestialBody.inOrbit(server)) return;
         hbm$syncSet$HTRNeoBlockEntity$isOn(false);
-        attached = attachPropulsion(attached);
+        attachment.decide();
     }
 
     @Override
     public void setBlockState(BlockState state) {
         super.setBlockState(state);
-        if (level instanceof ServerLevel) attached = attachPropulsion(attached);
+        if (level instanceof ServerLevel) attachment.decide();
     }
 
     @Override
@@ -189,14 +189,6 @@ public class HTRNeoBlockEntity extends CooledAcceleratorBlockEntity
                 27.5F,
                 1.0F,
                 20);
-    }
-
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
-        attached = attachPropulsion(attached);
-
-        com$hbm$blockentity$AudioLoop$setRemoved();
     }
 
     @Override
@@ -411,7 +403,9 @@ public class HTRNeoBlockEntity extends CooledAcceleratorBlockEntity
         audioLoop(false, 0F);
     }
 
-    private void com$hbm$blockentity$AudioLoop$setRemoved() {
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
         hbm$audioRemove();
     }
 }

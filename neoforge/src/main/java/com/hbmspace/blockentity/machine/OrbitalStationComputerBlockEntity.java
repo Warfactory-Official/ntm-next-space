@@ -61,7 +61,8 @@ public class OrbitalStationComputerBlockEntity extends MachineBlockEntity
 
     public boolean travelTo(CelestialBody body, ItemStack drive) {
         OrbitalStation station =
-                OrbitalStation.getStationFromPosition(worldPosition.getX(), worldPosition.getZ());
+                OrbitalStation.getStationFromPosition(
+                        level, worldPosition.getX(), worldPosition.getZ());
 
         if (station.orbiting == body) return false;
 
@@ -72,7 +73,8 @@ public class OrbitalStationComputerBlockEntity extends MachineBlockEntity
     }
 
     public boolean isTravelling() {
-        return OrbitalStation.getStationFromPosition(worldPosition.getX(), worldPosition.getZ())
+        return OrbitalStation.getStationFromPosition(
+                                level, worldPosition.getX(), worldPosition.getZ())
                         .state
                 != StationState.ORBIT;
     }
@@ -84,12 +86,13 @@ public class OrbitalStationComputerBlockEntity extends MachineBlockEntity
     }
 
     public void setName(String name) {
-        OrbitalStation.getStationFromPosition(worldPosition.getX(), worldPosition.getZ()).name =
+        OrbitalStation.getStationFromPosition(level, worldPosition.getX(), worldPosition.getZ())
+                        .name =
                 name;
     }
 
     public void setGravity(boolean enabled) {
-        OrbitalStation.getStationFromPosition(worldPosition.getX(), worldPosition.getZ())
+        OrbitalStation.getStationFromPosition(level, worldPosition.getX(), worldPosition.getZ())
                         .gravityMultiplier =
                 enabled ? 1 : 0;
     }

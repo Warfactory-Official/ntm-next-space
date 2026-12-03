@@ -1,0 +1,83 @@
+#include "hbm:torex/state.glsl"
+#include "hbm:torex/math.glsl"
+#include "hbmspace:torex/vacuum_growth.glsl"
+
+const uint TOREX_STARFISH = 4u;
+
+void torexSpawn(double x, double y, double z, float angle, int lifetime, uint kind,
+        float startingScale, float growingScale, double motionMultiplier);
+
+void torexColour(inout TorexCloudlet cloud) {
+    cloud.previousRed = cloud.red;
+    cloud.previousGreen = cloud.green;
+    cloud.previousBlue = cloud.blue;
+    precise double dx = parameters.blastX - cloud.x;
+    precise double dy = parameters.blastY + control.coreHeight - cloud.y;
+    precise double dz = parameters.blastZ - cloud.z;
+    precise double square = dx * dx + dy * dy + dz * dz;
+    precise double distance = max(sqrt(square / control.heat), 1.0LF);
+    precise double intensity = 2.0LF / distance;
+    cloud.red = max(intensity * 8.0LF, 0.5LF);
+    cloud.green = max(intensity * 1.5LF, 0.1LF);
+    cloud.blue = max(intensity * 0.5LF, 0.05LF);
+}
+
+void torexPrepareTick() {
+    int age = int(flw_tick);
+    if (age == 1) control.heat = parameters.scale * parameters.scale;
+    if (age < 40) {
+        precise double range = (double(age) + torexNextDouble()) * 0.6LF * parameters.scale;
+        int births = age * 5;
+        int lifetime = max(800 - age * 10, 40);
+        for (int i = 0; i < births; i++) {
+            precise double x = parameters.blastX + torexNextGaussian() * range;
+            precise double y = parameters.blastY + torexNextGaussian() * range;
+            precise double z = parameters.blastZ + torexNextGaussian() * range;
+            float angle = float(torexNextDouble() * 2.0LF * TOREX_PI);
+            torexSpawn(x, y, z, angle, lifetime, TOREX_STARFISH,
+                    4.0 * float(parameters.scale), 5.0 * float(parameters.scale), 1.0LF);
+            double speed = 0.05LF;
+            if (age < 25) {
+                if (torexNextBits(1u) != 0u) speed = 0.5LF;
+            }
+            clouds[order[control.count - 1u]].motionMultiplier = speed * parameters.scale;
+        }
+    }
+}
+
+void torexUpdateCloud(uint slot) {
+    TorexCloudlet cloud = clouds[slot];
+    if (cloud.alive == 0u) return;
+    cloud.age++;
+    if (cloud.age > cloud.lifetime) cloud.alive = 2u;
+    cloud.previousX = cloud.x;
+    cloud.previousY = cloud.y;
+    cloud.previousZ = cloud.z;
+    precise double factor = clamp((cloud.y - parameters.blastY) / control.coreHeight, 0.0LF, 1.0LF);
+    precise double motionX = double(torexCos(double(cloud.angle))) * factor;
+    precise double motionZ = -double(torexSin(double(cloud.angle))) * factor;
+    precise double multiplier = cloud.motionMultiplier * torexSimulationSpeed();
+    precise double x = cloud.x + motionX * multiplier;
+    precise double z = cloud.z + motionZ * multiplier;
+    cloud.x = x;
+    cloud.z = z;
+    torexColour(cloud);
+    clouds[slot] = cloud;
+}
+
+void torexFinishTick() {
+    torexVacuumGrowth();
+    uint retained = 0u;
+    for (uint rank = 0u; rank < control.count; rank++) {
+        uint slot = order[rank];
+        if (clouds[slot].alive == 2u) {
+            clouds[slot].alive = 0u;
+            auxiliary[TOREX_FREE_OFFSET + control.freeCount++] = slot;
+        } else {
+            order[retained++] = slot;
+        }
+    }
+    control.count = retained;
+}
+
+#include "hbm:torex/tick.comp"

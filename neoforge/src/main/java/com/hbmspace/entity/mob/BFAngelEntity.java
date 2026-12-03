@@ -45,6 +45,7 @@ import com.hbm.packet.layout.MukeTinyLayout;
 import com.hbm.sound.ModSounds;
 import com.hbm.sound.WorldSounds;
 import com.hbmspace.dim.CelestialBody;
+import com.hbmspace.dim.SolarSystemWorldSavedData;
 import com.hbmspace.dim.trait.CBT_Invasion;
 import com.hbmspace.packet.layout.SpaceRedDustBurst;
 import com.hbmspace.sound.MobSoundsSpace;
@@ -487,9 +488,11 @@ public class BFAngelEntity extends Mob implements Enemy, SuffocationImmune {
                 player.sendSystemMessage(flicker);
             }
 
+            SolarSystemWorldSavedData data = SolarSystemWorldSavedData.get(server);
             CelestialBody body = CelestialBody.getBody(server);
-            if (body.getTrait(CBT_Invasion.class) == null)
-                body.modifyTraits(new CBT_Invasion(0, 122, false));
+            if (body.getTrait(data, CBT_Invasion.class) == null) {
+                body.modifyTraits(data, new CBT_Invasion(0, 122, false));
+            }
         }
 
         super.tickDeath();

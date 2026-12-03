@@ -34,6 +34,7 @@
 
 package com.hbmspace.entity.missile;
 
+import com.hbm.blockentity.TransitionWatch;
 import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.client.ClientEffects;
 import com.hbm.entity.missile.Missile;
@@ -152,6 +153,10 @@ public class RideableRocketEntity extends Missile implements EntityLookOverlayPr
     private @Nullable SatelliteOrbit satOrbit;
     private @Nullable Destination destinationOverride;
     private @Nullable OrbitalStationBlockEntity targetPort;
+    private final TransitionWatch.Watcher portWatch =
+            (be, expired) -> {
+                if (be == targetPort) targetPort(null);
+            };
 
     private RocketState lastState = RocketState.AWAITING;
     private boolean engineSoundActive;
@@ -265,7 +270,7 @@ public class RideableRocketEntity extends Missile implements EntityLookOverlayPr
                 && destination.body() != SolarSystem.Body.ORBIT) {
             orbit(server.getServer().getLevel(dimension), rocket.capsule.item);
         } else if (rocket.capsule.item == MissilePartsSpace.RP_STATION_CORE_20.get()) {
-            OrbitalStation.addStation(x, z, CelestialBody.getBody(level()));
+            OrbitalStation.addStation(level(), x, z, CelestialBody.getBody(level()));
         }
 
         discard();
@@ -311,7 +316,13 @@ public class RideableRocketEntity extends Missile implements EntityLookOverlayPr
         targetX = (int) getX() - 10_000;
         targetZ = (int) getZ();
 
-        if (getRocket().hasSufficientFuel(from.body(), to.body(), from.inOrbit(), to.inOrbit())) {
+        if (getRocket()
+                .hasSufficientFuel(
+                        SolarSystemWorldSavedData.traits(level()),
+                        from.body(),
+                        to.body(),
+                        from.inOrbit(),
+                        to.inOrbit())) {
             setState(transitionTo);
         }
     }
@@ -553,7 +564,8 @@ public class RideableRocketEntity extends Missile implements EntityLookOverlayPr
         rocketVelocity = 0.1;
         setXRot(0);
 
-        if (targetPort == null) targetPort = OrbitalStation.getPort(getBlockX(), getBlockZ());
+        if (targetPort == null)
+            targetPort(OrbitalStation.getPort(level(), getBlockX(), getBlockZ()));
 
         if (targetPort == null) {
             rocketVelocity = 0;
@@ -572,7 +584,23 @@ public class RideableRocketEntity extends Missile implements EntityLookOverlayPr
             setPos(getX(), port.getY() + 1.5 - getBbHeight(), getZ());
 
             targetPort.dockRocket(this);
-            targetPort = null;
+            targetPort(null);
+        }
+    }
+
+    private void targetPort(@Nullable OrbitalStationBlockEntity next) {
+        OrbitalStationBlockEntity held = targetPort;
+        if (next == held) return;
+        if (held != null) {
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (((ServerLevel) held.getLevel())))
+                    .hbm$transitions()
+                    .unwatch(held.getBlockPos().asLong(), portWatch);
+        }
+        targetPort = next;
+        if (next != null) {
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (((ServerLevel) next.getLevel())))
+                    .hbm$transitions()
+                    .watch(next.getBlockPos().asLong(), portWatch);
         }
     }
 
@@ -581,7 +609,8 @@ public class RideableRocketEntity extends Missile implements EntityLookOverlayPr
         setXRot(90);
         forceExitTimer = 0;
 
-        OrbitalStation station = OrbitalStation.getStationFromPosition(getBlockX(), getBlockZ());
+        OrbitalStation station =
+                OrbitalStation.getStationFromPosition(level(), getBlockX(), getBlockZ());
         station.update(level());
 
         if (station.getUnscaledProgress(0) > 0.99 || station.state == StationState.ARRIVING) {
@@ -598,7 +627,7 @@ public class RideableRocketEntity extends Missile implements EntityLookOverlayPr
         RocketState state = getState();
         OrbitalStation station =
                 state == RocketState.TRANSFER
-                        ? OrbitalStation.getStationFromPosition(getBlockX(), getBlockZ())
+                        ? OrbitalStation.getStationFromPosition(level(), getBlockX(), getBlockZ())
                         : null;
         boolean active =
                 state == RocketState.LAUNCHING
@@ -730,6 +759,12 @@ public class RideableRocketEntity extends Missile implements EntityLookOverlayPr
             audio = null;
         }
         if (capDummy != null) capDummy.discard();
+    }
+
+    @Override
+    public void onRemoval(RemovalReason reason) {
+        super.onRemoval(reason);
+        targetPort(null);
     }
 
     @Override
@@ -1104,7 +1139,11 @@ public class RideableRocketEntity extends Missile implements EntityLookOverlayPr
                             .withStyle(ChatFormatting.RED));
         } else if (canLaunch
                 && !rocket.hasSufficientFuel(
-                        from.body(), to.body(), from.inOrbit(), to.inOrbit())) {
+                        SolarSystemWorldSavedData.traits(level),
+                        from.body(),
+                        to.body(),
+                        from.inOrbit(),
+                        to.inOrbit())) {
             info.row(
                     Component.translatable("overlay.hbmspace.rocket.unreachable")
                             .withStyle(ChatFormatting.RED));

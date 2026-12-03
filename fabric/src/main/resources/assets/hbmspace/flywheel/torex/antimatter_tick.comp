@@ -1,0 +1,45 @@
+#include "hbm:torex/state.glsl"
+#include "hbm:torex/math.glsl"
+
+void torexColour(inout TorexCloudlet cloud) {
+    cloud.previousRed = cloud.red;
+    cloud.previousGreen = cloud.green;
+    cloud.previousBlue = cloud.blue;
+    if (cloud.kind == TOREX_RING) {
+        precise double dx = parameters.blastX - cloud.x;
+        precise double dy = parameters.blastY + control.coreHeight - cloud.y;
+        precise double dz = parameters.blastZ - cloud.z;
+        precise double square = (dx * dx + dy * dy + dz * dz) / control.heat;
+        precise double grey = max(2.0LF / max(square, 1.0LF), 0.25LF);
+        cloud.red = grey;
+        cloud.green = grey;
+        cloud.blue = grey;
+        return;
+    }
+
+    // java.awt.Color.HSBtoRGB at saturation and brightness one, including its float rounding.
+    precise float hue = cloud.angle / 2.0;
+    hue = torexFloatDivide(hue, 3.1415927);
+    precise float h = (hue - floor(hue)) * 6.0;
+    precise float fraction = h - floor(h);
+    precise float q = 1.0 - fraction;
+    precise float t = 1.0 - (1.0 - fraction);
+    precise float roundedHigh = q * 255.0 + 0.5;
+    precise float roundedLow = t * 255.0 + 0.5;
+    uint high = uint(roundedHigh);
+    uint low = uint(roundedLow);
+    uvec3 rgb = uvec3(0u);
+    switch (int(h)) {
+        case 0: rgb = uvec3(255u, low, 0u); break;
+        case 1: rgb = uvec3(high, 255u, 0u); break;
+        case 2: rgb = uvec3(0u, 255u, low); break;
+        case 3: rgb = uvec3(0u, high, 255u); break;
+        case 4: rgb = uvec3(low, 0u, 255u); break;
+        case 5: rgb = uvec3(255u, 0u, high); break;
+    }
+    cloud.red = double(rgb.r) / 255.0LF;
+    cloud.green = double(rgb.g) / 255.0LF;
+    cloud.blue = double(rgb.b) / 255.0LF;
+}
+
+#include "hbm:torex/tick.comp"

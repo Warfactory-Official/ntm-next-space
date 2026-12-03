@@ -34,6 +34,8 @@
 
 package com.hbmspace.api.tile;
 
+import com.hbm.capability.Binding;
+import com.hbm.capability.ForeignBridges;
 import com.hbmspace.dim.CelestialBody;
 import com.hbmspace.dim.orbit.OrbitalStation;
 import java.util.List;
@@ -41,13 +43,33 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 public interface PropulsionHandler {
-    default boolean attachPropulsion(boolean attached) {
-        BlockEntity be = getBlockEntity();
-        boolean wanted =
-                !be.isRemoved() && CelestialBody.inOrbit(be.getLevel()) && isFacingPrograde();
-        if (wanted && !attached) OrbitalStation.addPropulsion(this);
-        if (!wanted && attached) OrbitalStation.removePropulsion(this);
-        return wanted;
+    final class Attachment implements Binding {
+        private final PropulsionHandler engine;
+        private boolean attached;
+
+        public Attachment(PropulsionHandler engine) {
+            this.engine = engine;
+            ForeignBridges.of(engine.getBlockEntity()).bind(this);
+        }
+
+        public void decide() {
+            BlockEntity be = engine.getBlockEntity();
+            boolean wanted = CelestialBody.inOrbit(be.getLevel()) && engine.isFacingPrograde();
+            if (wanted && !attached) OrbitalStation.addPropulsion(engine);
+            if (!wanted && attached) OrbitalStation.removePropulsion(engine);
+            attached = wanted;
+        }
+
+        @Override
+        public void sever() {
+            if (attached) OrbitalStation.removePropulsion(engine);
+            attached = false;
+        }
+
+        @Override
+        public void rearm(BlockEntity be) {
+            decide();
+        }
     }
 
     BlockEntity getBlockEntity();

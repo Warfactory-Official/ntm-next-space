@@ -30,13 +30,13 @@ import net.minecraft.world.level.block.state.BlockState;
 public class SaltedFalloutBlock extends FalloutBlock {
     public static final MapCodec<SaltedFalloutBlock> CODEC = simpleCodec(SaltedFalloutBlock::new);
 
-    public SaltedFalloutBlock(Properties props) {
-        super(props);
+    @Override
+    protected MapCodec<? extends SaltedFalloutBlock> codec() {
+        return CODEC;
     }
 
-    @Override
-    protected MapCodec<SaltedFalloutBlock> codec() {
-        return CODEC;
+    public SaltedFalloutBlock(Properties props) {
+        super(props);
     }
 
     @Override

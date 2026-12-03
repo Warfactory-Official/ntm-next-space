@@ -34,14 +34,11 @@ public final class StationHum extends AbstractTickableSoundInstance {
 
     private static @Nullable StationHum playing;
 
-    private final LocalPlayer player;
-
-    private StationHum(LocalPlayer player) {
+    private StationHum() {
         super(
                 ModSoundsSpace.MISC_STATION_HUM.get(),
                 SoundSource.AMBIENT,
                 SoundInstance.createUnseededRandom());
-        this.player = player;
         looping = true;
         delay = 0;
         relative = true;
@@ -52,7 +49,7 @@ public final class StationHum extends AbstractTickableSoundInstance {
         Minecraft mc = Minecraft.getInstance();
         if (playing != null && mc.getSoundManager().isActive(playing)) return;
         if (mc.player != null && aboard(mc.player)) {
-            playing = new StationHum(mc.player);
+            playing = new StationHum();
             mc.getSoundManager().play(playing);
         }
     }
@@ -70,7 +67,8 @@ public final class StationHum extends AbstractTickableSoundInstance {
 
     @Override
     public void tick() {
-        if (player.isRemoved() || !aboard(player)) stop();
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || !aboard(player)) stop();
         else volume = SpaceConfig.shipHumVolume;
     }
 

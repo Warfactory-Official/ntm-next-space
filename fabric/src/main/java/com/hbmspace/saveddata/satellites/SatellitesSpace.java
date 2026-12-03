@@ -231,7 +231,7 @@ public final class SatellitesSpace {
     private static ServerLevel localLevel(ServerLevel level, int x, int z) {
         if (CelestialBody.inOrbit(level)) {
             ServerLevel body =
-                    OrbitalStation.getStationFromPosition(x, z)
+                    OrbitalStation.getStationFromPosition(level, x, z)
                             .orbiting
                             .getLevel(level.getServer());
             if (body != null) return body;

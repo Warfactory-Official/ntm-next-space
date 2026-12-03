@@ -39,6 +39,7 @@ import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
 import com.hbm.blockentity.MachineBlockEntity;
+import com.hbm.blockentity.TransitionWatch;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.capability.port.CapabilityPortProvider;
 import com.hbm.capability.port.FluidPort;
@@ -92,6 +93,10 @@ public abstract class TransporterBaseBlockEntity extends MachineBlockEntity
     public final FluidTankNTM[] tanks;
 
     protected @Nullable TransporterBaseBlockEntity linkedTransporter;
+    private final TransitionWatch.Watcher linkWatch =
+            (be, expired) -> {
+                if (be == linkedTransporter) link(null);
+            };
     private @Nullable TransporterInfo linkedTransporterInfo;
 
     private final int inputSlotMax;
@@ -339,28 +344,43 @@ public abstract class TransporterBaseBlockEntity extends MachineBlockEntity
     }
 
     private void fetchLinkedTransporter() {
-        if (linkedTransporter != null && linkedTransporter.isRemoved()) linkedTransporter = null;
         if (linkedTransporter != null || linkedTransporterInfo == null) return;
         MinecraftServer server = level.getServer();
         ServerLevel transporterLevel =
                 server == null ? null : server.getLevel(linkedTransporterInfo.dimension());
         if (transporterLevel == null) return;
         BlockPos pos = linkedTransporterInfo.pos();
-        if (transporterLevel.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null)
+        if (MultiblockCoreBlock.readableChunk(transporterLevel, pos.getX(), pos.getZ()) == null)
             return;
         if (transporterLevel.getBlockEntity(pos)
                 instanceof TransporterBaseBlockEntity transporter) {
-            linkedTransporter = transporter;
+            link(transporter);
+        }
+    }
+
+    private void link(@Nullable TransporterBaseBlockEntity next) {
+        TransporterBaseBlockEntity held = linkedTransporter;
+        if (next == held) return;
+        if (held != null) {
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (((ServerLevel) held.getLevel())))
+                    .hbm$transitions()
+                    .unwatch(held.getBlockPos().asLong(), linkWatch);
+        }
+        linkedTransporter = next;
+        if (next != null) {
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (((ServerLevel) next.getLevel())))
+                    .hbm$transitions()
+                    .watch(next.getBlockPos().asLong(), linkWatch);
         }
     }
 
     public void unlinkTransporter() {
         if (linkedTransporter != null) {
-            linkedTransporter.linkedTransporter = null;
+            linkedTransporter.link(null);
             linkedTransporter.hbm$syncSet$TransporterBaseBlockEntity$linkedTransporterInfo(null);
         }
 
-        linkedTransporter = null;
+        link(null);
         hbm$syncSet$TransporterBaseBlockEntity$linkedTransporterInfo(null);
     }
 
@@ -373,11 +393,11 @@ public abstract class TransporterBaseBlockEntity extends MachineBlockEntity
         ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, dimensionId);
         BlockPos pos = new BlockPos(x, y, z);
         if (linkedTransporter != null) {
-            linkedTransporter.linkedTransporter = null;
+            linkedTransporter.link(null);
             linkedTransporter.hbm$syncSet$TransporterBaseBlockEntity$linkedTransporterInfo(null);
         }
 
-        linkedTransporter = null;
+        link(null);
         hbm$syncSet$TransporterBaseBlockEntity$linkedTransporterInfo(
                 new TransporterInfo(LINKED_NAME, dimension, pos, null));
         fetchLinkedTransporter();
@@ -403,6 +423,12 @@ public abstract class TransporterBaseBlockEntity extends MachineBlockEntity
     }
 
     @Override
+    public void setRemoved() {
+        super.setRemoved();
+        link(null);
+    }
+
+    @Override
     public int[] getSlotsForFace(Direction side) {
         return IntStream.range(0, outputSlotMax).toArray();
     }
@@ -421,7 +447,7 @@ public abstract class TransporterBaseBlockEntity extends MachineBlockEntity
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         hbm$syncSet$TransporterBaseBlockEntity$name(input.getStringOr("name", ""));
-        linkedTransporter = null;
+        link(null);
         hbm$syncSet$TransporterBaseBlockEntity$linkedTransporterInfo(
                 input.getIntArray("linkedTo")
                         .map(
@@ -486,7 +512,7 @@ public abstract class TransporterBaseBlockEntity extends MachineBlockEntity
                     hbm$syncSet$TransporterBaseBlockEntity$name(
                             Utf8String.read(input, Short.MAX_VALUE));
             case 1 -> {
-                linkedTransporter = null;
+                link(null);
                 hbm$syncSet$TransporterBaseBlockEntity$linkedTransporterInfo(
                         input.readBoolean()
                                 ? new TransporterInfo(

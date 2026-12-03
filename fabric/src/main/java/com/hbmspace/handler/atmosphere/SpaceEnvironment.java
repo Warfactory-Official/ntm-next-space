@@ -108,7 +108,7 @@ final class SpaceEnvironment implements EnvironmentProvider {
 
     @Override
     public boolean vacuum(Level level) {
-        return TorexVacuum.airless(level.dimension());
+        return TorexVacuum.airless(level);
     }
 
     @Override

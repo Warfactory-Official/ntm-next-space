@@ -26,7 +26,6 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
@@ -34,13 +33,13 @@ import org.jspecify.annotations.Nullable;
 public class GeysirVolcanicBlock extends GeysirBlock {
     public static final MapCodec<GeysirVolcanicBlock> CODEC = simpleCodec(GeysirVolcanicBlock::new);
 
-    public GeysirVolcanicBlock(Properties props) {
-        super(props);
+    @Override
+    protected MapCodec<? extends GeysirVolcanicBlock> codec() {
+        return CODEC;
     }
 
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
+    public GeysirVolcanicBlock(Properties props) {
+        super(props);
     }
 
     @Override

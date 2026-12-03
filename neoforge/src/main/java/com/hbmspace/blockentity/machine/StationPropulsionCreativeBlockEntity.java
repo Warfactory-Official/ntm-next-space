@@ -47,7 +47,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class StationPropulsionCreativeBlockEntity extends BlockEntity
         implements PropulsionHandler, GraphResident {
 
-    private boolean attached;
+    private final PropulsionHandler.Attachment attachment = new PropulsionHandler.Attachment(this);
 
     public StationPropulsionCreativeBlockEntity(BlockPos pos, BlockState state) {
         super(StationBlockEntitiesSpace.PROPULSION_CREATIVE.get(), pos, state);
@@ -55,13 +55,7 @@ public class StationPropulsionCreativeBlockEntity extends BlockEntity
 
     @Override
     public void onGraphLoad(ServerLevel server) {
-        attached = attachPropulsion(attached);
-    }
-
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
-        attached = attachPropulsion(attached);
+        attachment.decide();
     }
 
     @Override

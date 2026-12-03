@@ -40,13 +40,13 @@ import org.jspecify.annotations.Nullable;
 public class WaterPlantBlock extends VegetationBlock implements LiquidBlockContainer {
     public static final MapCodec<WaterPlantBlock> CODEC = simpleCodec(WaterPlantBlock::new);
 
-    public WaterPlantBlock(Properties properties) {
-        super(properties);
-    }
-
     @Override
     protected MapCodec<? extends WaterPlantBlock> codec() {
         return CODEC;
+    }
+
+    public WaterPlantBlock(Properties properties) {
+        super(properties);
     }
 
     @Override

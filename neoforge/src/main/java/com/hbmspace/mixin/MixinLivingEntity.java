@@ -24,6 +24,8 @@ import com.hbmspace.dim.trait.CBT_Invasion;
 import com.hbmspace.extprop.SpacePlayerProps;
 import com.hbmspace.handler.SpaceItemEvents;
 import com.hbmspace.handler.atmosphere.EveDeath;
+import com.hbmspace.handler.atmosphere.SpaceLivingProps.Measured;
+import com.hbmspace.handler.atmosphere.SpaceLivingProps;
 import com.hbmspace.items.armor.ArmorModsSpace;
 import com.hbmspace.potion.HbmPotionSpace;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -32,13 +34,27 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LivingEntity.class)
-public abstract class MixinLivingEntity {
+public abstract class MixinLivingEntity implements SpaceLivingProps.Carrier {
+    @Unique private @Nullable Measured hbmspace$measured;
+
+    @Override
+    public @Nullable Measured hbmspace$measured() {
+        return hbmspace$measured;
+    }
+
+    @Override
+    public void hbmspace$setMeasured(Measured measured) {
+        hbmspace$measured = measured;
+    }
+
     @Inject(
             method = "die",
             at =

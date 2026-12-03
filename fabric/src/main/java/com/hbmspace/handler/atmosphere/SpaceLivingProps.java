@@ -48,10 +48,6 @@ import com.hbmspace.lib.ModDamageTypesSpace;
 import com.hbmspace.packet.layout.SpaceLivingSync;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import java.lang.ref.WeakReference;
-import java.util.Map;
-import java.util.WeakHashMap;
-import java.util.function.Consumer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -78,11 +74,14 @@ public final class SpaceLivingProps {
             Codec.INT.optionalFieldOf("oxygen", FULL_BREATH).xmap(Breath::new, held -> held.oxygen);
     private static AttachmentType<Breath> breath;
 
-    private static final Map<LivingEntity, Measured> SERVER = new WeakHashMap<>();
-    private static WeakReference<LivingEntity> clientOwner = new WeakReference<>(null);
-    private static Measured clientSelf = new Measured();
+    public interface Carrier {
 
-    private static final class Measured {
+        @Nullable Measured hbmspace$measured();
+
+        void hbmspace$setMeasured(Measured measured);
+    }
+
+    public static final class Measured {
         @Nullable CBT_Atmosphere atmosphere;
         boolean gravity;
         int tankTicks;
@@ -101,26 +100,21 @@ public final class SpaceLivingProps {
                         () -> new Breath(FULL_BREATH),
                         BREATH_CODEC,
                         false);
-        final Consumer<ServerPlayer> callback = SERVER::remove;
-        ServerEvents.RESPAWN.add(callback);
-        final PlayerLevelChange callback2 =
+        final PlayerLevelChange callback =
                 (player, origin, destination) -> measured(player).resend = true;
-        ServerEvents.LEVEL_CHANGE.add(callback2);
+        ServerEvents.LEVEL_CHANGE.add(callback);
     }
 
     private static @Nullable Measured find(LivingEntity entity) {
-        if (!entity.level().isClientSide()) return SERVER.get(entity);
-        return clientOwner.get() == entity ? clientSelf : null;
+        return ((com.hbmspace.handler.atmosphere.SpaceLivingProps.Carrier) (entity))
+                .hbmspace$measured();
     }
 
     private static Measured measured(LivingEntity entity) {
-        if (!entity.level().isClientSide())
-            return SERVER.computeIfAbsent(entity, e -> new Measured());
-        if (clientOwner.get() != entity) {
-            clientOwner = new WeakReference<>(entity);
-            clientSelf = new Measured();
-        }
-        return clientSelf;
+        Carrier carrier = ((com.hbmspace.handler.atmosphere.SpaceLivingProps.Carrier) (entity));
+        Measured measured = carrier.hbmspace$measured();
+        if (measured == null) carrier.hbmspace$setMeasured(measured = new Measured());
+        return measured;
     }
 
     public static int getOxy(LivingEntity entity) {

@@ -67,7 +67,7 @@ public class TransporterRocketMenu extends BlockEntityMenu<TransporterRocketBloc
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    protected boolean usableBy(Player player) {
         return true;
     }
 

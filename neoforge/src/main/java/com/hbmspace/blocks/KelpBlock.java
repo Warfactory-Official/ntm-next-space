@@ -41,13 +41,13 @@ import org.jspecify.annotations.Nullable;
 public class KelpBlock extends Block implements LiquidBlockContainer {
     public static final MapCodec<KelpBlock> CODEC = simpleCodec(KelpBlock::new);
 
-    public KelpBlock(Properties properties) {
-        super(properties);
-    }
-
     @Override
     protected MapCodec<? extends KelpBlock> codec() {
         return CODEC;
+    }
+
+    public KelpBlock(Properties properties) {
+        super(properties);
     }
 
     public static boolean isStem(BlockGetter level, BlockPos pos, BlockState state) {

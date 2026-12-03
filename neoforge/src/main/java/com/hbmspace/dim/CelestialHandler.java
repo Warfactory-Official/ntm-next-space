@@ -68,11 +68,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
-import net.neoforged.neoforge.event.level.LevelEvent;
 
 public final class CelestialHandler {
 
@@ -95,32 +93,20 @@ public final class CelestialHandler {
         CelestialLayers.register(SpaceDimensions.DUNA.identifier(), WorldProviderDuna::layers);
         Terrace.register(SpaceDimensions.DUNA.identifier(), WorldProviderDuna::terrace);
 
-        final Consumer<ServerLevel> callback =
-                level -> {
-                    if (level.dimension() == Level.OVERWORLD)
-                        SolarSystemWorldSavedData.publish(level.getServer());
-                };
+        final Consumer<MinecraftServer> callback =
+                _ -> AstronomyUtil.TIME_MULTIPLIER = 1;
+        ServerEvents.STOPPING.add(callback);
+        final Consumer<MinecraftServer> callback2 = CelestialHandler::onServerTickStart;
+        ServerEvents.TICK_PRE.add(callback2);
+        final Consumer<MinecraftServer> callback3 = CelestialHandler::onServerTickEnd;
+        ServerEvents.TICK_POST.add(callback3);
+        final BiConsumer<Entity, ServerLevel> callback4 = SpaceGravity::onLoad;
+        ServerEvents.ENTITY_LOAD.add(callback4);
+        final BiConsumer<Entity, ServerLevel> callback5 = CBT_Invasion::onEntityUnload;
         NeoForge.EVENT_BUS.addListener(
-                (LevelEvent.Load event) -> {
-                    if (event.getLevel() instanceof ServerLevel level2) callback.accept(level2);
-                });
-        final Consumer<MinecraftServer> callback2 =
-                server -> {
-                    SolarSystemWorldSavedData.onServerStopping();
-                    AstronomyUtil.TIME_MULTIPLIER = 1;
-                };
-        ServerEvents.STOPPING.add(callback2);
-        final Consumer<MinecraftServer> callback3 = CelestialHandler::onServerTickStart;
-        ServerEvents.TICK_PRE.add(callback3);
-        final Consumer<MinecraftServer> callback4 = CelestialHandler::onServerTickEnd;
-        ServerEvents.TICK_POST.add(callback4);
-        final BiConsumer<Entity, ServerLevel> callback5 = SpaceGravity::onLoad;
-        ServerEvents.ENTITY_LOAD.add(callback5);
-        final BiConsumer<Entity, ServerLevel> callback6 = CBT_Invasion::onEntityUnload;
-        NeoForge.EVENT_BUS.addListener(
-                (EntityLeaveLevelEvent event2) -> {
-                    if (event2.getLevel() instanceof ServerLevel level3)
-                        callback6.accept(event2.getEntity(), level3);
+                (EntityLeaveLevelEvent event) -> {
+                    if (event.getLevel() instanceof ServerLevel level)
+                        callback5.accept(event.getEntity(), level);
                 });
         PlayerRespawns.register(WorldProviderCelestial::respawn);
         WorldTypeTeleport.register();
@@ -130,22 +116,23 @@ public final class CelestialHandler {
     private CelestialHandler() {}
 
     public static void onSimulationTickStart(MinecraftServer server) {
+        SolarSystemWorldSavedData data = SolarSystemWorldSavedData.get(server);
         if (!server.tickRateManager().runsNormally()) {
             for (CelestialBody body : CelestialBody.getAllBodies()) {
-                CBT_Invasion invasion = body.getTrait(CBT_Invasion.class);
+                CBT_Invasion invasion = body.getTrait(data, CBT_Invasion.class);
                 if (invasion != null) invasion.updateBar(server, body);
             }
             return;
         }
         CBT_Weather.updateGlobalWeather(server);
         for (CelestialBody body : CelestialBody.getAllBodies()) {
-            List<CelestialBodyTrait> traits = new ArrayList<>(body.currentTraits().values());
+            List<CelestialBodyTrait> traits = new ArrayList<>(body.currentTraits(data).values());
             for (CelestialBodyTrait trait : traits) {
                 if (!(trait instanceof CBT_War)) trait.update(false, body);
             }
         }
 
-        CelestialBody.updateSwarms();
+        CelestialBody.updateSwarms(data);
 
         ServerLevel orbit = server.getLevel(SpaceDimensions.ORBIT);
         if (orbit != null) {
@@ -169,26 +156,26 @@ public final class CelestialHandler {
     }
 
     private static void onServerTickEnd(MinecraftServer server) {
+        SolarSystemWorldSavedData data = SolarSystemWorldSavedData.get(server);
         if (server.tickRateManager().runsNormally() && server.overworld().getGameTime() % 20 == 0) {
             for (CelestialBody body : CelestialBody.getLandableBodies()) {
-                var traits = body.getTraits();
-                if (CelestialBody.updateChemistry(traits)) body.setTraits(traits);
+                var traits = body.getTraits(data);
+                if (CelestialBody.updateChemistry(traits)) body.setTraits(data, traits);
             }
         }
 
         boolean warProjectiles = false;
         for (CelestialBody body : CelestialBody.getAllBodies()) {
-            CBT_War war = body.getTrait(CBT_War.class);
+            CBT_War war = body.getTrait(data, CBT_War.class);
             if (war != null) {
                 warProjectiles |= !war.getProjectiles().isEmpty();
                 war.update(false, body);
             }
         }
         if (warProjectiles || server.overworld().getGameTime() % 5 == 1) {
-            SolarSystemWorldSavedData solarSystem = SolarSystemWorldSavedData.get(server);
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 PacketWire.sendTo(
-                        SpaceSolarSystem.encode(solarSystem, player.level().dimension()), player);
+                        SpaceSolarSystem.encode(data, player.level().dimension()), player);
             }
         }
     }
@@ -214,7 +201,8 @@ public final class CelestialHandler {
 
         if (rx < minBuffer || rx > maxBuffer || rz < minBuffer || rz > maxBuffer) {
             OrbitalStation station =
-                    OrbitalStation.getStationFromPosition(player.getBlockX(), player.getBlockZ());
+                    OrbitalStation.getStationFromPosition(
+                            player.level(), player.getBlockX(), player.getBlockZ());
             RandomSource rand = player.getRandom();
             int range = SpaceData.MAX_PROBE_DISTANCE.get();
             CelestialTeleporter.teleport(

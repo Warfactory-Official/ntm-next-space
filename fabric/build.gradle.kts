@@ -114,11 +114,18 @@ tasks.named<ProcessResources>("processResources") {
     filesMatching("fabric.mod.json") { expand(expansion) }
 }
 
+val implementationVersion = "$version+${rootProject.extra["buildRevision"]}"
+
 tasks.named<Jar>("jar") {
     isPreserveFileTimestamps = false
     isReproducibleFileOrder = true
     includeEmptyDirs = false
     exclude("assets/**/*.obj")
+    manifest.attributes("Implementation-Version" to implementationVersion)
+    inputs.property("implementationVersion", implementationVersion)
+    filesMatching("fabric.mod.json") {
+        filter { it.replace("\"version\": \"$version\"", "\"version\": \"$implementationVersion\"") }
+    }
 }
 
 val crankshaftVersion = property("crankshaft_version") as String

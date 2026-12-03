@@ -146,14 +146,12 @@ public class HydroponicScreen extends InfoContainerScreen<HydroponicMenu> {
                 || !isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY)) {
             return;
         }
-        GUIElements.drawCyclingStackText(
+        GUIElements.cyclingStackTooltip(
                 graphics,
                 this.font,
                 null,
                 HydroponicBlockEntity.validFertilizers(),
                 mouseX,
-                mouseY,
-                this.width,
-                this.height);
+                mouseY);
     }
 }

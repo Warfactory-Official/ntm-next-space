@@ -61,6 +61,7 @@ import net.minecraft.network.Utf8String;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jspecify.annotations.Nullable;
 
@@ -243,7 +244,7 @@ public class OrbitalStation {
         for (OrbitalStationBlockEntity port : ports.values()) {
             RideableRocketEntity rocket = port.getDocked();
 
-            if (rocket == null || !rocket.isReusable()) continue;
+            if (rocket == null || rocket.isRemoved() || !rocket.isReusable()) continue;
 
             RocketState state = rocket.getState();
             if (state != RocketState.AWAITING && state != RocketState.LANDED) continue;
@@ -257,14 +258,15 @@ public class OrbitalStation {
     }
 
     public static void addPropulsion(PropulsionHandler propulsion) {
-        BlockPos pos = propulsion.getBlockEntity().getBlockPos();
-        getStationFromPosition(pos.getX(), pos.getZ()).engines.add(propulsion);
+        BlockEntity be = propulsion.getBlockEntity();
+        BlockPos pos = be.getBlockPos();
+        getStationFromPosition(be.getLevel(), pos.getX(), pos.getZ()).engines.add(propulsion);
     }
 
     public static void removePropulsion(PropulsionHandler propulsion) {
-        if (SolarSystemWorldSavedData.getIfLive() == null) return;
-        BlockPos pos = propulsion.getBlockEntity().getBlockPos();
-        getStationFromPosition(pos.getX(), pos.getZ()).engines.remove(propulsion);
+        BlockEntity be = propulsion.getBlockEntity();
+        BlockPos pos = be.getBlockPos();
+        getStationFromPosition(be.getLevel(), pos.getX(), pos.getZ()).engines.remove(propulsion);
     }
 
     public void addPort(OrbitalStationBlockEntity port) {
@@ -274,6 +276,7 @@ public class OrbitalStation {
 
     public void removePort(OrbitalStationBlockEntity port) {
         ports.remove(port.getBlockPos());
+        if (mainPort == port) mainPort = null;
     }
 
     public @Nullable OrbitalStationBlockEntity getPort() {
@@ -294,8 +297,8 @@ public class OrbitalStation {
         return new ArrayList<>(ports.values()).get(portIndex);
     }
 
-    public static @Nullable OrbitalStationBlockEntity getPort(int x, int z) {
-        return getStationFromPosition(x, z).getPort();
+    public static @Nullable OrbitalStationBlockEntity getPort(Level level, int x, int z) {
+        return getStationFromPosition(level, x, z).getPort();
     }
 
     private static final Direction[] HORIZONTALS = {
@@ -393,8 +396,8 @@ public class OrbitalStation {
                 : (Math.sqrt(1 - Math.pow(-2 * t + 2, 3)) + 1) / 2;
     }
 
-    public static OrbitalStation getStationFromPosition(int x, int z) {
-        SolarSystemWorldSavedData data = SolarSystemWorldSavedData.get();
+    public static OrbitalStation getStationFromPosition(Level level, int x, int z) {
+        SolarSystemWorldSavedData data = SolarSystemWorldSavedData.get(level);
         OrbitalStation station = data.getStationFromPosition(x, z);
 
         if (station == null) {
@@ -408,8 +411,8 @@ public class OrbitalStation {
         return station;
     }
 
-    public static OrbitalStation getStation(int x, int z) {
-        return getStationFromPosition(x * STATION_SIZE, z * STATION_SIZE);
+    public static OrbitalStation getStation(Level level, int x, int z) {
+        return getStationFromPosition(level, x * STATION_SIZE, z * STATION_SIZE);
     }
 
     public void serialize(ByteBuf buf) {
@@ -463,8 +466,8 @@ public class OrbitalStation {
         StationBlocksSpace.ORBITAL_STATION.get().placeAssembled(level, core, Direction.NORTH);
     }
 
-    public static void addStation(int x, int z, CelestialBody body) {
-        SolarSystemWorldSavedData data = SolarSystemWorldSavedData.get();
+    public static void addStation(Level level, int x, int z, CelestialBody body) {
+        SolarSystemWorldSavedData data = SolarSystemWorldSavedData.get(level);
         OrbitalStation station = data.getStationFromPosition(x * STATION_SIZE, z * STATION_SIZE);
 
         if (station == null) {

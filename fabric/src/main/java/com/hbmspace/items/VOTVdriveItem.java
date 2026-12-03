@@ -127,7 +127,7 @@ public class VOTVdriveItem extends Item {
     }
 
     private static OrbitalStation station(Destination destination, Level level) {
-        OrbitalStation station = OrbitalStation.getStation(destination.x, destination.z);
+        OrbitalStation station = OrbitalStation.getStation(level, destination.x, destination.z);
         if (!station.hasStation) station.orbiting = CelestialBody.getBody(level);
         return station;
     }
@@ -275,7 +275,8 @@ public class VOTVdriveItem extends Item {
 
             Player player = context.getPlayer();
             if (!level.isClientSide() && player != null) {
-                OrbitalStation station = OrbitalStation.getStation(destination.x, destination.z);
+                OrbitalStation station =
+                        OrbitalStation.getStation(level, destination.x, destination.z);
                 SolarSystem.Body here = CelestialBody.getEnum(level);
                 int x = context.getClickedPos().getX();
                 int z = context.getClickedPos().getZ();

@@ -43,6 +43,7 @@ import com.hbm.platform.Platform;
 import com.hbm.util.Blink;
 import com.hbm.util.BlockReadBounds;
 import com.hbmspace.blockentity.machine.RocketAssemblyBlockEntity;
+import com.hbmspace.blocks.RocketryBlocksSpace;
 import com.hbmspace.dim.CelestialBody;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -108,6 +109,27 @@ public class RocketAssemblyBlock extends MultiblockCoreBlock
         if (level.getBlockEntity(core) instanceof RocketAssemblyBlockEntity vab) {
             visitRaised(core, vab.spireHeight(), vab.platforms(), visitor);
         }
+    }
+
+    @Override
+    public boolean visitItemPlacementCells(
+            Level level,
+            PlacementTarget target,
+            Player player,
+            ItemStack stack,
+            FootprintVisitor visitor) {
+        var tag = placementTag(stack, player, RocketryBlocksSpace.ROCKET_ASSEMBLY.get());
+        if (tag == null) return true;
+        BlockPos core = target.core();
+        int spire = tag.getIntOr("spire", 0);
+        int[] platforms = tag.getIntArray("platforms").orElseGet(() -> new int[0]);
+        if ((long) core.getY() + spire > level.getMaxY()) return false;
+        for (int platform : platforms) {
+            long y = (long) core.getY() + platform;
+            if (y < level.getMinY() || y > level.getMaxY()) return false;
+        }
+        visitRaised(core, spire, platforms, visitor);
+        return true;
     }
 
     @Override

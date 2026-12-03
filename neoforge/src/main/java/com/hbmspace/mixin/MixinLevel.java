@@ -20,15 +20,51 @@
 package com.hbmspace.mixin;
 
 import com.hbmspace.dim.SpaceDimensions;
+import com.hbmspace.dim.WorldProviderCelestial;
 import com.hbmspace.dim.duna.DunaDustStorm;
+import com.hbmspace.handler.atmosphere.ChunkAtmosphereHandler.LevelAtmosphere;
+import com.hbmspace.handler.atmosphere.ChunkAtmosphereHandler;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(Level.class)
-public abstract class MixinLevel {
+public abstract class MixinLevel
+        implements WorldProviderCelestial.EclipseCache, ChunkAtmosphereHandler.Carrier {
+    @Unique private long hbmspace$eclipseTime = Long.MIN_VALUE;
+    @Unique private double hbmspace$eclipseAmount;
+    @Unique private @Nullable LevelAtmosphere hbmspace$atmosphere;
+
+    @Override
+    public long hbmspace$eclipseTime() {
+        return hbmspace$eclipseTime;
+    }
+
+    @Override
+    public double hbmspace$eclipseAmount() {
+        return hbmspace$eclipseAmount;
+    }
+
+    @Override
+    public void hbmspace$eclipse(long time, double amount) {
+        hbmspace$eclipseTime = time;
+        hbmspace$eclipseAmount = amount;
+    }
+
+    @Override
+    public @Nullable LevelAtmosphere hbmspace$atmosphere() {
+        return hbmspace$atmosphere;
+    }
+
+    @Override
+    public void hbmspace$setAtmosphere(LevelAtmosphere atmosphere) {
+        hbmspace$atmosphere = atmosphere;
+    }
+
     @ModifyReturnValue(method = "isBrightOutside", at = @At("RETURN"))
     private boolean hbmspace$stormNight(boolean bright) {
         Level level = (Level) (Object) this;

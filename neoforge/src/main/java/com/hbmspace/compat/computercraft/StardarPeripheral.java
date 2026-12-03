@@ -41,6 +41,7 @@ package com.hbmspace.compat.computercraft;
 import com.hbm.compat.computercraft.BlockEntityPeripheral;
 import com.hbmspace.blockentity.machine.StardarBlockEntity;
 import com.hbmspace.dim.CelestialBody;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 
 public final class StardarPeripheral extends BlockEntityPeripheral<StardarBlockEntity> {
@@ -50,7 +51,7 @@ public final class StardarPeripheral extends BlockEntityPeripheral<StardarBlockE
     }
 
     @LuaFunction
-    public Object[] getPlanetStats(String name) {
+    public Object[] getPlanetStats(String name) throws LuaException {
         CelestialBody body = CelestialBody.getBodyOrNull(name);
         if (body == null) return new Object[] {null, "No body with that name found."};
 
@@ -79,12 +80,12 @@ public final class StardarPeripheral extends BlockEntityPeripheral<StardarBlockE
     }
 
     @LuaFunction
-    public Object[] getCurrentPlanet() {
+    public Object[] getCurrentPlanet() throws LuaException {
         return new Object[] {currentPlanet().name};
     }
 
-    private CelestialBody currentPlanet() {
-        return CelestialBody.getBody(((StardarBlockEntity) getTarget()).getLevel());
+    private CelestialBody currentPlanet() throws LuaException {
+        return CelestialBody.getBody(target().getLevel());
     }
 
     @LuaFunction

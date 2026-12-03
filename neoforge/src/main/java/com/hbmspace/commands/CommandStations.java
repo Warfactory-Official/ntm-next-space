@@ -153,7 +153,10 @@ public final class CommandStations {
         if (destination == null) return;
 
         OrbitalStation.addStation(
-                destination.x(), destination.z(), CelestialBody.getBody(player.level()));
+                player.level(),
+                destination.x(),
+                destination.z(),
+                CelestialBody.getBody(player.level()));
 
         message(source, "commands.station.launched", false);
     }

@@ -27,6 +27,11 @@ import net.minecraft.world.level.BlockGetter;
 public class CoralBlock extends WaterPlantBlock {
     public static final MapCodec<CoralBlock> CODEC = simpleCodec(CoralBlock::new);
 
+    @Override
+    protected MapCodec<? extends CoralBlock> codec() {
+        return CODEC;
+    }
+
     private static final Direction[] SEARCH = {
         Direction.NORTH,
         Direction.SOUTH,
@@ -38,11 +43,6 @@ public class CoralBlock extends WaterPlantBlock {
 
     public CoralBlock(Properties properties) {
         super(properties);
-    }
-
-    @Override
-    protected MapCodec<? extends CoralBlock> codec() {
-        return CODEC;
     }
 
     public static Direction attachment(BlockGetter level, BlockPos pos) {

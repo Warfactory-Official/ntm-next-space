@@ -117,8 +117,6 @@ public final class SpaceSkies implements CustomSkies.Renderer {
     }
 
     public static void disconnected() {
-        Meteors.clear();
         DunaStormClient.clear();
-        EveFlashClient.clear();
     }
 }

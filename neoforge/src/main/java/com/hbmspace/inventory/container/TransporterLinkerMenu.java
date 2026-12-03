@@ -60,7 +60,7 @@ public final class TransporterLinkerMenu extends BlockEntityMenu<TransporterBase
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    protected boolean usableBy(Player player) {
         return player.getItemInHand(opening.hand()) == linker && blockEntity().stillValid(player);
     }
 

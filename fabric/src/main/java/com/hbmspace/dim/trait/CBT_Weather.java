@@ -76,28 +76,30 @@ public class CBT_Weather extends CelestialBodyTrait {
 
     private long lastUpdateTick = Long.MIN_VALUE;
 
-    public static boolean supportsWeather(@Nullable CelestialBody body) {
+    public static boolean supportsWeather(
+            CelestialBody.Traits traits, @Nullable CelestialBody body) {
         if (body == null || body.gas != null) {
             return false;
         }
 
-        CBT_Atmosphere atmosphere = body.getTrait(CBT_Atmosphere.class);
-        CBT_Water water = body.getTrait(CBT_Water.class);
+        CBT_Atmosphere atmosphere = body.getTrait(traits, CBT_Atmosphere.class);
+        CBT_Water water = body.getTrait(traits, CBT_Water.class);
         return atmosphere != null
                 && atmosphere.getPressure() > 0.5D
                 && water != null
                 && water.fluid != null;
     }
 
-    public static @Nullable CBT_Weather ensureTrait(@Nullable CelestialBody body) {
+    public static @Nullable CBT_Weather ensureTrait(
+            SolarSystemWorldSavedData data, @Nullable CelestialBody body) {
         if (body == null) {
             return null;
         }
 
-        CBT_Weather weather = body.getTrait(CBT_Weather.class);
-        if (weather == null && supportsWeather(body)) {
-            body.modifyTraits(new CBT_Weather());
-            weather = body.getTrait(CBT_Weather.class);
+        CBT_Weather weather = body.getTrait(data, CBT_Weather.class);
+        if (weather == null && supportsWeather(data, body)) {
+            body.modifyTraits(data, new CBT_Weather());
+            weather = body.getTrait(data, CBT_Weather.class);
         }
 
         return weather;
@@ -105,41 +107,43 @@ public class CBT_Weather extends CelestialBodyTrait {
 
     public static void updateGlobalWeather(MinecraftServer server) {
         long tick = server.overworld().getGameTime();
+        SolarSystemWorldSavedData data = SolarSystemWorldSavedData.get(server);
         boolean dirty = false;
 
         for (CelestialBody body : CelestialBody.getAllBodies()) {
-            CBT_Weather weather = ensureTrait(body);
+            CBT_Weather weather = ensureTrait(data, body);
             if (weather == null) {
                 continue;
             }
 
             ServerLevel level = body.getLevel(server);
             RandomSource random = level != null ? level.getRandom() : WEATHER_RANDOM;
-            if (weather.updateForTick(tick, random, body, level)) {
+            if (weather.updateForTick(data, tick, random, body, level)) {
                 dirty = true;
             }
         }
 
         if (dirty) {
-            SolarSystemWorldSavedData.get(server).setDirty();
+            data.setDirty();
         }
     }
 
-    private static float getAtmospherePressure(@Nullable CelestialBody body) {
+    private static float getAtmospherePressure(
+            CelestialBody.Traits traits, @Nullable CelestialBody body) {
         if (body == null || body.gas != null) {
             return 0.0F;
         }
 
-        CBT_Atmosphere atmosphere = body.getTrait(CBT_Atmosphere.class);
+        CBT_Atmosphere atmosphere = body.getTrait(traits, CBT_Atmosphere.class);
         return atmosphere != null ? Math.max(0.0F, (float) atmosphere.getPressure()) : 0.0F;
     }
 
-    public static float getLightningSeverity(CelestialBody body) {
-        if (!supportsWeather(body)) {
+    public static float getLightningSeverity(CelestialBody.Traits traits, CelestialBody body) {
+        if (!supportsWeather(traits, body)) {
             return 0.0F;
         }
 
-        float pressure = getAtmospherePressure(body);
+        float pressure = getAtmospherePressure(traits, body);
         if (pressure > LIGHTNING_HAZE_PRESSURE) {
             float hazeMix =
                     Mth.clamp(
@@ -158,12 +162,13 @@ public class CBT_Weather extends CelestialBodyTrait {
                 0.65F);
     }
 
-    public static float getLightningActivityFactor(CelestialBody body) {
-        if (!supportsWeather(body)) {
+    public static float getLightningActivityFactor(
+            CelestialBody.Traits traits, CelestialBody body) {
+        if (!supportsWeather(traits, body)) {
             return 0.0F;
         }
 
-        float pressure = getAtmospherePressure(body);
+        float pressure = getAtmospherePressure(traits, body);
         if (pressure > LIGHTNING_HAZE_PRESSURE) {
             float hazeMix =
                     Mth.clamp(
@@ -250,14 +255,18 @@ public class CBT_Weather extends CelestialBodyTrait {
     }
 
     public boolean updateForTick(
-            long tick, RandomSource rand, CelestialBody body, @Nullable ServerLevel level) {
+            CelestialBody.Traits traits,
+            long tick,
+            RandomSource rand,
+            CelestialBody body,
+            @Nullable ServerLevel level) {
         if (lastUpdateTick == tick) {
             return false;
         }
 
         lastUpdateTick = tick;
 
-        if (!supportsWeather(body)) {
+        if (!supportsWeather(traits, body)) {
             boolean hadWeather =
                     rainTime != 0
                             || thunderTime != 0
@@ -282,7 +291,7 @@ public class CBT_Weather extends CelestialBodyTrait {
         }
 
         boolean stateChanged = false;
-        float lightningSeverity = getLightningSeverity(body);
+        float lightningSeverity = getLightningSeverity(traits, body);
         boolean lightningAllowed = sampleCanSpawnLightning(level);
         if (canSpawnLightning != lightningAllowed) {
             canSpawnLightning = lightningAllowed;

@@ -86,10 +86,7 @@ public class OrbitalStationBlock extends MultiblockCoreBlock
 
     @Override
     public MachineCaps caps() {
-        return MachineCaps.of(StationBlockEntitiesSpace.ORBITAL_STATION)
-                .fluidIn()
-                .itemsAtCells()
-                .fluidFaces(OrbitalStationBlockEntity.class, (be, face) -> be.needsFuel);
+        return MachineCaps.of(StationBlockEntitiesSpace.ORBITAL_STATION).fluidIn().itemsAtCells();
     }
 
     @Override

@@ -113,11 +113,18 @@ tasks.named<ProcessResources>("processResources") {
     filesMatching("META-INF/neoforge.mods.toml") { expand(expansion) }
 }
 
+val implementationVersion = "$version+${rootProject.extra["buildRevision"]}"
+
 tasks.named<Jar>("jar") {
     isPreserveFileTimestamps = false
     isReproducibleFileOrder = true
     includeEmptyDirs = false
     exclude("assets/**/*.obj")
+    manifest.attributes("Implementation-Version" to implementationVersion)
+    inputs.property("implementationVersion", implementationVersion)
+    filesMatching("META-INF/neoforge.mods.toml") {
+        filter { if (it == "version = \"$version\"") "version = \"$implementationVersion\"" else it }
+    }
 }
 
 val crankshaftVersion = property("crankshaft_version") as String

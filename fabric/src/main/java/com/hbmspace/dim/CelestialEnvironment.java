@@ -70,9 +70,10 @@ public final class CelestialEnvironment implements AtmosphereLayers.Provider {
                 (value, tick) -> provider.getStarBrightness(value, inputs.dust()));
         builder.addPositionalLayer(
                 EnvironmentAttributes.SKY_LIGHT_FACTOR,
-                (value, pos, biomes) -> provider.getSunBrightness(value, inputs.sky(pos)));
+                (value, pos, biomes) -> provider.getSunBrightness(level, value, inputs.sky(pos)));
         builder.addTimeBasedLayer(
-                EnvironmentAttributes.CLOUD_COLOR, (value, tick) -> provider.getCloudColor(value));
+                EnvironmentAttributes.CLOUD_COLOR,
+                (value, tick) -> provider.getCloudColor(level, value));
         builder.addTimeBasedLayer(
                 EnvironmentAttributes.MOON_PHASE, (value, tick) -> inputs.moonPhase(tick));
         provider.addLayers(builder, level);
@@ -97,7 +98,7 @@ public final class CelestialEnvironment implements AtmosphereLayers.Provider {
                                 OrbitalStation.clientStation, inputs.eclipse(), 0));
         builder.addTimeBasedLayer(
                 EnvironmentAttributes.SKY_LIGHT_FACTOR,
-                (value, tick) -> WorldProviderOrbit.getSunBrightness(inputs.eclipse()));
+                (value, tick) -> WorldProviderOrbit.getSunBrightness(level, inputs.eclipse()));
     }
 
     private static final class OrbitInputs {

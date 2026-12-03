@@ -42,11 +42,13 @@ import com.hbm.api.client.ShaderPacks;
 import com.hbm.client.render.NTMSkybox;
 import com.hbm.extprop.LivingHazards;
 import com.hbm.saveddata.satellites.SatelliteType;
+import com.hbm.util.Frame;
 import com.hbm.util.GameTime;
 import com.hbmspace.HbmSpace;
 import com.hbmspace.dim.CelestialBody;
 import com.hbmspace.dim.SolarSystem.AstroMetric;
 import com.hbmspace.dim.SolarSystem;
+import com.hbmspace.dim.SolarSystemWorldSavedData;
 import com.hbmspace.dim.WorldProviderCelestial;
 import com.hbmspace.dim.orbit.OrbitalStation;
 import com.hbmspace.dim.trait.CBT_Atmosphere;
@@ -224,7 +226,7 @@ public class SkyProviderCelestial {
     private static final float SMOKE_FADE = 100f * 0.35F;
     private static final int SMOKE_SHADES = (int) SMOKE_FADE + 1;
 
-    protected ClientLevel level;
+    @Frame protected ClientLevel level;
     protected float partialTicks;
     protected CelestialBody body;
     protected List<AstroMetric> metrics = List.of();
@@ -266,6 +268,7 @@ public class SkyProviderCelestial {
         celestialFogDensity = CelestialFogTint.density(level, camera);
         celestialFogColor =
                 camera.attributeProbe().getValue(EnvironmentAttributes.FOG_COLOR, partialTicks);
+        this.level = null;
     }
 
     private boolean belowHorizon(SkyRenderState state, float partialTicks) {
@@ -288,9 +291,16 @@ public class SkyProviderCelestial {
                         : (float) LivingHazards.digamma(Minecraft.getInstance().player);
     }
 
-    public void render(SkyRenderer vanilla, SkyRenderState state, SkyDraws draws) {
+    public final void render(SkyRenderer vanilla, SkyRenderState state, SkyDraws draws) {
+        level = Objects.requireNonNull(Minecraft.getInstance().level);
+        renderSky(vanilla, state, draws);
+        level = null;
+    }
+
+    protected void renderSky(SkyRenderer vanilla, SkyRenderState state, SkyDraws draws) {
         CelestialBody sun = body.getStar();
-        CBT_Atmosphere atmosphere = body.getTrait(CBT_Atmosphere.class);
+        CBT_Atmosphere atmosphere =
+                body.getTrait(SolarSystemWorldSavedData.CLIENT, CBT_Atmosphere.class);
 
         boolean hasAtmosphere = atmosphere != null;
         float pressure = hasAtmosphere ? (float) atmosphere.getPressure() : 0.0F;
@@ -589,10 +599,11 @@ public class SkyProviderCelestial {
             double coronaSize,
             float visibility,
             float pressure) {
-        CBT_Dyson dyson = sun.getTrait(CBT_Dyson.class);
+        CBT_Dyson dyson = sun.getTrait(SolarSystemWorldSavedData.CLIENT, CBT_Dyson.class);
         int swarmCount = dyson != null ? dyson.size() : 0;
 
-        if (sun.shader != null && sun.hasTrait(CBT_Destroyed.class)) {
+        if (sun.shader != null
+                && sun.hasTrait(SolarSystemWorldSavedData.CLIENT, CBT_Destroyed.class)) {
             float shaderSize = (float) (sunSize * sun.shaderScale);
             float time = ((float) level.getDefaultClockTime() + partialTicks) / 20.0F;
 
@@ -629,7 +640,8 @@ public class SkyProviderCelestial {
 
         float[] sunColor =
                 WorldProviderCelestial.of(level) != null
-                        ? Objects.requireNonNull(WorldProviderCelestial.of(level)).getSunColor()
+                        ? Objects.requireNonNull(WorldProviderCelestial.of(level))
+                                .getSunColor(level)
                         : new float[] {1.0F, 1.0F, 1.0F};
 
         draws.mesh(
@@ -735,7 +747,8 @@ public class SkyProviderCelestial {
                     renderRingHalf(draws, pose, metric, s, visibility, true);
                 }
 
-                CBT_Destroyed destroyed = other.getTrait(CBT_Destroyed.class);
+                CBT_Destroyed destroyed =
+                        other.getTrait(SolarSystemWorldSavedData.CLIENT, CBT_Destroyed.class);
 
                 if (destroyed != null) {
                     renderDestroyed(draws, pose, other, destroyed, s, (float) uvOffset);
@@ -757,8 +770,10 @@ public class SkyProviderCelestial {
                             0,
                             (float) uvOffset);
 
-                    CBT_Impact impact = other.getTrait(CBT_Impact.class);
-                    CBT_Lights light = other.getTrait(CBT_Lights.class);
+                    CBT_Impact impact =
+                            other.getTrait(SolarSystemWorldSavedData.CLIENT, CBT_Impact.class);
+                    CBT_Lights light =
+                            other.getTrait(SolarSystemWorldSavedData.CLIENT, CBT_Lights.class);
                     List<ShockStatus> nukeShocks =
                             CelestialNukeShockHandler.getClientShocks(other, level.getGameTime());
 
@@ -1229,7 +1244,7 @@ public class SkyProviderCelestial {
     protected void renderSpecialEffects(SkyDraws draws) {}
 
     private void renderWarShocks(SkyDraws draws) {
-        CBT_War war = body.getTrait(CBT_War.class);
+        CBT_War war = body.getTrait(SolarSystemWorldSavedData.CLIENT, CBT_War.class);
         if (war == null) return;
         for (CBT_War.Projectile projectile : war.getProjectiles()) {
             if (projectile.getTravel() > 0) continue;
@@ -1287,7 +1302,7 @@ public class SkyProviderCelestial {
     }
 
     private void renderFleshShell(SkyDraws draws) {
-        if (body.getTrait(CBT_COMPROMISED.class) == null) return;
+        if (body.getTrait(SolarSystemWorldSavedData.CLIENT, CBT_COMPROMISED.class) == null) return;
         PoseStack pose = new PoseStack();
         pose.scale(194.5F, 70.5F, 94.5F);
         pose.mulPose((Quaternionfc) Axis.ZP.rotationDegrees(90F));
@@ -1459,8 +1474,9 @@ public class SkyProviderCelestial {
     }
 
     private void renderMeteors(SkyDraws draws) {
-        if (Meteors.meteors.isEmpty()) return;
-        for (Meteors.Meteor meteor : Meteors.meteors) {
+        List<Meteors.Meteor> flying = Meteors.in(level);
+        if (flying.isEmpty()) return;
+        for (Meteors.Meteor meteor : flying) {
             meteorShades
                     .get(
                             meteor.type == Meteors.MeteorType.SMOKE

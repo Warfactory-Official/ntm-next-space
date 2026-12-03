@@ -42,8 +42,6 @@ public final class ChunkAtmosphereManager {
         SpaceEnvironmentHooks.install();
         final Consumer<MinecraftServer> callback = proxy::serverTick;
         ServerEvents.TICK_POST.add(callback);
-        final Consumer<MinecraftServer> callback2 = server -> proxy.serverStopping();
-        ServerEvents.STOPPING.add(callback2);
         BlockPlacements.onPlaced(proxy::placed);
     }
 }

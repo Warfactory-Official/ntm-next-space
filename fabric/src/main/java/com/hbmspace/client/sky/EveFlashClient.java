@@ -24,33 +24,22 @@ import com.hbmspace.dim.eve.WorldProviderEve;
 import com.hbmspace.sound.BodySoundsSpace;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import org.jspecify.annotations.Nullable;
 
 public final class EveFlashClient {
-
-    private static @Nullable ClientLevel level;
-    private static float lastFlash;
 
     private EveFlashClient() {}
 
     static void tick(Minecraft mc) {
         ClientLevel current = mc.level;
-        if (current != level) {
-            level = current;
-            lastFlash = 0;
-        }
         if (current == null
                 || mc.player == null
                 || !(WorldProviderCelestial.of(current) instanceof WorldProviderEve eve)) return;
 
+        SkyWeather weather = ((com.hbmspace.client.sky.SkyWeather) (current));
         float flash = WorldProviderEve.flash(eve.body(), current.getGameTime());
-        if (lastFlash <= 0.01F && flash > 0.01F)
+        if (weather.hbmspace$flash() <= 0.01F && flash > 0.01F) {
             mc.player.playSound(BodySoundsSpace.MISC_RUMBLE.get(), 10.0F, 1.0F);
-        lastFlash = flash;
-    }
-
-    static void clear() {
-        level = null;
-        lastFlash = 0;
+        }
+        weather.hbmspace$flash(flash);
     }
 }

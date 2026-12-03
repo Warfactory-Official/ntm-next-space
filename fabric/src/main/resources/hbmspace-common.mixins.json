@@ -126,7 +126,8 @@
     "client.MixinLaserMinerVisual",
     "client.MixinCoreComponentVisual",
     "client.MixinFELVisual",
-    "client.MixinEmitterVisual"
+    "client.MixinEmitterVisual",
+    "client.MixinClientLevel"
   ],
   "injectors": {
     "defaultRequire": 1

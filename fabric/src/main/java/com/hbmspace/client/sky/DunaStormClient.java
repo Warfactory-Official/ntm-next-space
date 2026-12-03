@@ -44,25 +44,20 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
 
 public final class DunaStormClient {
-
-    private static @Nullable ClientLevel level;
-    private static float smoothed;
 
     private DunaStormClient() {}
 
     static void tick(Minecraft mc) {
         ClientLevel current = mc.level;
-        if (current != level) {
-            level = current;
-            smoothed = 0;
-        }
         if (current == null || !(WorldProviderCelestial.of(current) instanceof WorldProviderDuna))
             return;
 
-        smoothed = (float) Mth.lerp(0.008D, smoothed, DunaDustStorm.clientIntensity);
+        SkyWeather weather = ((com.hbmspace.client.sky.SkyWeather) (current));
+        float smoothed =
+                (float) Mth.lerp(0.008D, weather.hbmspace$storm(), DunaDustStorm.clientIntensity);
+        weather.hbmspace$storm(smoothed);
         RandomSource rand = current.getRandom();
         Entity view = mc.getCameraEntity();
         if (view != null && smoothed >= 0.05F && rand.nextFloat() < smoothed) {
@@ -81,13 +76,11 @@ public final class DunaStormClient {
         }
     }
 
-    public static float smoothed() {
-        return smoothed;
+    public static float smoothed(ClientLevel level) {
+        return ((com.hbmspace.client.sky.SkyWeather) (level)).hbmspace$storm();
     }
 
     static void clear() {
-        level = null;
-        smoothed = 0;
         DunaDustStorm.clientIntensity = 0;
     }
 }

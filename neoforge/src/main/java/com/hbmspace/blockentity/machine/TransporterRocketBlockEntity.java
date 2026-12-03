@@ -40,6 +40,7 @@ import com.hbm.util.ChunkUtil;
 import com.hbmspace.blocks.StationBlockEntitiesSpace;
 import com.hbmspace.dim.CelestialBody;
 import com.hbmspace.dim.SolarSystem;
+import com.hbmspace.dim.SolarSystemWorldSavedData;
 import com.hbmspace.dim.Target;
 import com.hbmspace.inventory.container.TransporterRocketMenu;
 import com.hbmspace.inventory.fluid.trait.FT_Rocket;
@@ -138,6 +139,7 @@ public class TransporterRocketBlockEntity extends TransporterBaseBlockEntity {
         return Math.min(
                 64_000,
                 SolarSystem.getCostBetween(
+                        SolarSystemWorldSavedData.traits(level),
                         from.body(),
                         target.body(),
                         mass * MASS_MULT,

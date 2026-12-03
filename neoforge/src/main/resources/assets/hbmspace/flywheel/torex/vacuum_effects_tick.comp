@@ -1,0 +1,10 @@
+#include "hbm:torex/state.glsl"
+#include "hbmspace:torex/vacuum_growth.glsl"
+
+layout(local_size_x = 128) in;
+
+void main() {
+    if (flw_phase == 2u && gl_GlobalInvocationID.x == 0u) {
+        torexVacuumGrowth();
+    }
+}

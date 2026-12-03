@@ -54,7 +54,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import org.jspecify.annotations.Nullable;
 
-public class SolarSystemWorldSavedData extends SavedData {
+public class SolarSystemWorldSavedData extends SavedData implements CelestialBody.Traits {
 
     public static final SavedDataType<SolarSystemWorldSavedData> TYPE =
             new SavedDataType<>(
@@ -64,8 +64,6 @@ public class SolarSystemWorldSavedData extends SavedData {
                             SolarSystemWorldSavedData::load, SolarSystemWorldSavedData::save),
                     null);
 
-    private static volatile @Nullable SolarSystemWorldSavedData live;
-
     private final Random rand = new Random();
 
     private final HashMap<String, HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait>>
@@ -74,14 +72,9 @@ public class SolarSystemWorldSavedData extends SavedData {
 
     public SolarSystemWorldSavedData() {}
 
-    public static SolarSystemWorldSavedData get() {
-        SolarSystemWorldSavedData data = live;
-        if (data == null) throw new IllegalStateException("no server has loaded the solar system");
-        return data;
-    }
+    public interface Carrier {
 
-    public static @Nullable SolarSystemWorldSavedData getIfLive() {
-        return live;
+        SolarSystemWorldSavedData hbmspace$solarSystem();
     }
 
     public static SolarSystemWorldSavedData get(Level level) {
@@ -89,17 +82,12 @@ public class SolarSystemWorldSavedData extends SavedData {
     }
 
     public static SolarSystemWorldSavedData get(MinecraftServer server) {
-        SolarSystemWorldSavedData data = server.getDataStorage().computeIfAbsent(TYPE);
-        live = data;
-        return data;
+        return ((com.hbmspace.dim.SolarSystemWorldSavedData.Carrier) (server))
+                .hbmspace$solarSystem();
     }
 
-    public static void publish(MinecraftServer server) {
-        get(server);
-    }
-
-    public static void onServerStopping() {
-        live = null;
+    public static CelestialBody.Traits traits(Level level) {
+        return level.isClientSide() ? CLIENT : get(level.getServer());
     }
 
     private static SolarSystemWorldSavedData load(CompoundTag nbt) {
@@ -218,6 +206,7 @@ public class SolarSystemWorldSavedData extends SavedData {
             invasion.removeBar();
     }
 
+    @Override
     public @Nullable HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> getTraits(
             String bodyName) {
         return traitMap.get(bodyName);
@@ -285,12 +274,12 @@ public class SolarSystemWorldSavedData extends SavedData {
     private static volatile Map<
                     String, HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait>>
             clientTraits = new HashMap<>();
-    private static volatile @Nullable Thread clientThread;
+
+    public static final CelestialBody.Traits CLIENT = bodyName -> clientTraits.get(bodyName);
 
     public static void updateClientTraits(
             @Nullable Map<String, HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait>>
                     traits) {
-        clientThread = Thread.currentThread();
         clientTraits = traits == null ? new HashMap<>() : traits;
     }
 
@@ -302,13 +291,5 @@ public class SolarSystemWorldSavedData extends SavedData {
     static Map<String, HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait>>
             clientTraits() {
         return clientTraits;
-    }
-
-    static @Nullable Map<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> readTraits(
-            String bodyName) {
-        SolarSystemWorldSavedData data = live;
-        if (data == null || Thread.currentThread() == clientThread)
-            return clientTraits.get(bodyName);
-        return data.getTraits(bodyName);
     }
 }

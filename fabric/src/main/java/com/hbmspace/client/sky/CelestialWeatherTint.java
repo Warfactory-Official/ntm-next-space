@@ -37,8 +37,8 @@ public final class CelestialWeatherTint implements WeatherTints.Provider {
         WorldProviderCelestial provider = WorldProviderCelestial.of(level);
         if (provider == null) return null;
 
-        int rain = provider.getWeatherColor();
-        int snow = provider.getSnowColor();
+        int rain = provider.getWeatherColor(level);
+        int snow = provider.getSnowColor(level);
         if (ShaderPacks.inUse()) {
             return new WeatherTints.Tint(
                     RenderPipelines.WEATHER_DEPTH_WRITE,

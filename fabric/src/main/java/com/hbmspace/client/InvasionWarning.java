@@ -39,7 +39,7 @@ public final class InvasionWarning {
     private static void warn() {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || WorldProviderCelestial.of(player.level()) == null) return;
-        CBT_Invasion invasion = CelestialBody.getBody(player.level()).getTrait(CBT_Invasion.class);
+        CBT_Invasion invasion = CelestialBody.getTrait(player.level(), CBT_Invasion.class);
         if (invasion == null || invasion.isInvading || invasion.warningPlayed) return;
         invasion.warningPlayed = true;
         player.playSound(ModSoundsSpace.ALARM_PING.get(), 10F, 1F);

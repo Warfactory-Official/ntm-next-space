@@ -26,7 +26,6 @@ import com.hbm.client.render.MachinePlacementOutline;
 import com.hbmspace.blocks.RocketryBlocksSpace;
 import com.hbmspace.blocks.bomb.LaunchPadRocket;
 import com.hbmspace.blocks.machine.RocketAssemblyBlock;
-import com.hbmspace.handler.SpaceMultiblockPlacement;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -51,16 +50,16 @@ public final class SpaceMultiblockItemPreview {
             MultiblockCoreBlock block,
             BlockPlaceContext context,
             Player player) {
-        BlockPos clicked = context.getClickedPos();
-        Direction face = context.getClickedFace();
-        Direction direction = SpaceMultiblockPlacement.direction(block, face, player.getYRot());
-        BlockPos core = SpaceMultiblockPlacement.core(block, clicked, face, player.getYRot());
+        var target =
+                block.playerPlacement(context.getClickedPos(), context.getClickedFace(), player);
+        Direction direction = target.facing();
+        BlockPos core = target.core();
         BlockState state = block.getStateForPlacement(context);
         boolean placeable =
                 context.canPlace()
                         && state != null
                         && item.canPlace(context, state)
-                        && block.placementClear(level, core, direction);
+                        && block.placementClear(level, target, player, context.getItemInHand());
         VoxelShape shape = block.placementOutline(direction);
         var data = player.getMainHandItem().get(DataComponents.BLOCK_ENTITY_DATA);
         if (data == null || data.type().onlyOpCanSetNbt() && !player.canUseGameMasterBlocks()) {
@@ -73,11 +72,11 @@ public final class SpaceMultiblockItemPreview {
         MultiblockCoreBlock.FootprintVisitor cells = pos -> added.add(pos.asLong());
         if (block instanceof CargoElevatorBlock && type == ModBlockEntities.CARGO_ELEVATOR.get()) {
             int height = tag.getIntOr("height", 0);
-            shape = Shapes.box(-1D, 0D, -1D, 2D, (double) height + 1D, 2D);
             if (height < 0 || (long) core.getY() + height > level.getMaxY()) {
                 return new MachinePlacementOutline.State(
                         core, shape, block.placementExtraOutlines(direction), false);
             }
+            shape = Shapes.box(-1D, 0D, -1D, 2D, (double) height + 1D, 2D);
             for (int y = 1; y <= height; y++) {
                 for (int x = -1; x <= 1; x++)
                     for (int z = -1; z <= 1; z++) {
@@ -108,8 +107,6 @@ public final class SpaceMultiblockItemPreview {
         }
         for (long packed : added) {
             BlockPos world = BlockPos.of(packed);
-            if (level.isOutsideBuildHeight(world) || !level.getBlockState(world).canBeReplaced())
-                placeable = false;
             shape =
                     Shapes.or(
                             shape,

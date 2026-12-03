@@ -20,7 +20,10 @@
 package com.hbmspace.blockentity.machine;
 
 import com.hbm.blockentity.MachineBlockEntity;
+import com.hbm.blockentity.TransitionWatch;
 import com.hbm.blocks.multiblock.MultiblockSurface;
+import com.hbm.capability.Binding;
+import com.hbm.capability.ForeignBridges;
 import com.hbm.items.ModDataComponents;
 import com.hbm.packet.SyncUnitSchema;
 import com.hbm.util.PositionWatchers;
@@ -31,6 +34,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -38,10 +42,26 @@ import org.jspecify.annotations.Nullable;
 
 public class DishControlBlockEntity extends MachineBlockEntity implements SyncUnitSchema {
 
-    static final PositionWatchers<DishControlBlockEntity> LINKED = new PositionWatchers<>();
+    static final PositionWatchers.Kind<DishControlBlockEntity> LINKED = PositionWatchers.kind();
 
     public BlockPos linkPosition = BlockPos.ZERO;
     public boolean isLinked;
+    private final Binding listing =
+            new Binding() {
+                @Override
+                public void sever() {
+                    if (isLinked)
+                        LINKED.remove(
+                                (ServerLevel) level,
+                                linkPosition.asLong(),
+                                DishControlBlockEntity.this);
+                }
+
+                @Override
+                public void rearm(BlockEntity be) {
+                    list((ServerLevel) level);
+                }
+            };
     public boolean starDarHasDisk;
 
     public DishControlBlockEntity(BlockPos pos, BlockState state) {
@@ -50,26 +70,23 @@ public class DishControlBlockEntity extends MachineBlockEntity implements SyncUn
 
     @Override
     public void onGraphLoad(ServerLevel server) {
+        list(server);
+        ForeignBridges.of(this).bind(listing);
+    }
+
+    private void list(ServerLevel server) {
         if (!isLinked) return;
         LINKED.add(server, linkPosition.asLong(), this);
         MinecraftServer host = server.getServer();
-        host.schedule(
-                host.wrapRunnable(
-                        () -> {
-                            if (isRemoved()) return;
-                            if (server.isLoaded(linkPosition) && linkedStardar() == null) {
-                                unlink();
-                                markChanged();
-                            }
-                            refreshDisk();
-                        }));
+        host.schedule(host.wrapRunnable(new Recheck(server, this)));
     }
 
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
-        if (isLinked && level instanceof ServerLevel server)
-            LINKED.remove(server, linkPosition.asLong(), this);
+    private void recheck(ServerLevel server) {
+        if (server.isLoaded(linkPosition) && linkedStardar() == null) {
+            unlink();
+            markChanged();
+        }
+        refreshDisk();
     }
 
     public @Nullable StardarBlockEntity linkedStardar() {
@@ -151,6 +168,39 @@ public class DishControlBlockEntity extends MachineBlockEntity implements SyncUn
     public void readSyncUnit(int unit, ByteBuf input) {
         if (unit != 0) throw new IllegalArgumentException();
         hbm$syncSet$DishControlBlockEntity$starDarHasDisk(input.readBoolean());
+    }
+
+    private static final class Recheck implements Runnable, TransitionWatch.Watcher {
+        private final ServerLevel level;
+        private @Nullable DishControlBlockEntity console;
+
+        Recheck(ServerLevel level, DishControlBlockEntity console) {
+            this.level = level;
+            this.console = console;
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                    .hbm$transitions()
+                    .watch(console.getBlockPos().asLong(), this);
+        }
+
+        @Override
+        public void run() {
+            DishControlBlockEntity held = console;
+            if (held == null) return;
+            forget(held);
+            held.recheck(level);
+        }
+
+        @Override
+        public void gone(BlockEntity be, boolean expired) {
+            if (be == console) forget(be);
+        }
+
+        private void forget(BlockEntity held) {
+            ((com.hbm.interfaces.injected.ServerLevelExtension) (level))
+                    .hbm$transitions()
+                    .unwatch(held.getBlockPos().asLong(), this);
+            console = null;
+        }
     }
 
     public final void hbm$syncSet$DishControlBlockEntity$starDarHasDisk(boolean next) {

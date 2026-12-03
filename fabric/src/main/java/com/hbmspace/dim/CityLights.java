@@ -57,12 +57,14 @@ public final class CityLights {
     }
 
     private static void count(ServerLevel level, BlockState state, boolean add) {
+        SolarSystemWorldSavedData data = SolarSystemWorldSavedData.get(level);
         CelestialBody body = CelestialBody.getBody(level);
-        HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> traits = body.getTraits();
+        HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> traits =
+                body.getTraits(data);
         CBT_Lights lights =
                 (CBT_Lights) traits.computeIfAbsent(CBT_Lights.class, type -> new CBT_Lights());
         if (add) lights.addLight(state);
         else lights.removeLight(state);
-        body.setTraits(traits);
+        body.setTraits(data, traits);
     }
 }

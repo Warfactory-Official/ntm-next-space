@@ -72,12 +72,13 @@ public class SkyProviderOrbit extends SkyProviderCelestial {
         metrics = sky.metrics();
         solarAngle = getCelestialAngle(sky.celestialAngle(), partialTicks);
         starBrightness = WorldProviderOrbit.getStarBrightness(station, sky.eclipse(), partialTicks);
-        sunBrightness = WorldProviderOrbit.getSunBrightness(sky.eclipse());
+        sunBrightness = WorldProviderOrbit.getSunBrightness(level, sky.eclipse());
         extractViewer(camera, partialTicks);
+        this.level = null;
     }
 
     @Override
-    public void render(SkyRenderer vanilla, SkyRenderState state, SkyDraws draws) {
+    protected void renderSky(SkyRenderer vanilla, SkyRenderState state, SkyDraws draws) {
         float siderealAngle =
                 (float) SolarSystem.calculateSiderealAngle(level, partialTicks, station.orbiting);
         float celestialPhase = (1 - (solarAngle + 0.5F) % 1) * 2 - 1;

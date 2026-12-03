@@ -37,6 +37,7 @@ package com.hbmspace.dim.orbit;
 import com.hbmspace.dim.CelestialBody;
 import com.hbmspace.dim.SolarSystem.AstroMetric;
 import com.hbmspace.dim.SolarSystem;
+import com.hbmspace.dim.SolarSystemWorldSavedData;
 import com.hbmspace.dim.WorldProviderCelestial;
 import com.hbmspace.dim.orbit.OrbitalStation.StationState;
 import com.hbmspace.dim.trait.CBT_Destroyed;
@@ -62,7 +63,7 @@ public final class WorldProviderOrbit {
     }
 
     public static float getSunPower(Level level, int x, int z) {
-        OrbitalStation station = OrbitalStation.getStationFromPosition(x, z);
+        OrbitalStation station = OrbitalStation.getStationFromPosition(level, x, z);
 
         double progress = station.getTransferProgress(0);
         float sunPower = station.orbiting.getSunPower();
@@ -153,8 +154,9 @@ public final class WorldProviderOrbit {
         return Mth.clamp((float) eclipse, distanceFactor, 1F);
     }
 
-    public static float getSunBrightness(double eclipse) {
-        if (SolarSystem.kerbol.hasTrait(CBT_Destroyed.class)) return 0;
+    public static float getSunBrightness(Level level, double eclipse) {
+        if (SolarSystem.kerbol.hasTrait(
+                SolarSystemWorldSavedData.traits(level), CBT_Destroyed.class)) return 0;
         return 1.0F - (float) eclipse;
     }
 

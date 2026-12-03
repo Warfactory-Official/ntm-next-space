@@ -37,7 +37,6 @@
 package com.hbmspace.client.sky;
 
 import com.hbmspace.dim.WorldProviderCelestial;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.ListIterator;
 import net.minecraft.client.Minecraft;
@@ -121,49 +120,38 @@ public final class Meteors {
         }
     }
 
-    static final List<Meteor> meteors = new ArrayList<>();
-    private static @Nullable ClientLevel level;
-
     private Meteors() {}
+
+    static List<Meteor> in(ClientLevel level) {
+        return ((com.hbmspace.client.sky.SkyWeather) (level)).hbmspace$meteors();
+    }
 
     public static void addMeteor() {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || WorldProviderCelestial.of(player.level()) == null) return;
 
-        useLevel((ClientLevel) player.level());
         RandomSource rand = player.level().getRandom();
-        meteors.add(
-                new Meteor(
-                        player.getX() + rand.nextInt(16000) - 8000,
-                        2017,
-                        player.getZ() + rand.nextInt(16000) - 8000));
+        ((SkyWeather) player.level())
+                .hbmspace$meteors()
+                .add(
+                        new Meteor(
+                                player.getX() + rand.nextInt(16000) - 8000,
+                                2017,
+                                player.getZ() + rand.nextInt(16000) - 8000));
     }
 
     public static void clientTick() {
         ClientLevel current = Minecraft.getInstance().level;
-        useLevel(current);
         if (current == null || WorldProviderCelestial.of(current) == null) {
             return;
         }
 
-        ListIterator<Meteor> iterator = meteors.listIterator();
+        ListIterator<Meteor> iterator = in(current).listIterator();
         while (iterator.hasNext()) {
             Meteor meteor = iterator.next();
             Meteor fragment = meteor.update(current.getRandom());
             if (meteor.isDead) iterator.remove();
             if (fragment != null) iterator.add(fragment);
-        }
-    }
-
-    public static void clear() {
-        meteors.clear();
-        level = null;
-    }
-
-    private static void useLevel(@Nullable ClientLevel current) {
-        if (current != level) {
-            clear();
-            level = current;
         }
     }
 }

@@ -40,6 +40,7 @@ import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.api.fluidmk2.FlushFaces;
 import com.hbm.api.fluidmk2.FlushLanes;
 import com.hbm.blockentity.MachineBlockEntity;
+import com.hbm.blockentity.TransitionWatch;
 import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.inventory.fluid.tank.FluidTankAccess;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
@@ -73,6 +74,10 @@ public class AirScrubberBlockEntity extends MachineBlockEntity
     private float rotSpeed;
 
     private @Nullable AirPumpBlockEntity pump;
+    private final TransitionWatch.Watcher pumpWatch =
+            (be, expired) -> {
+                if (be == pump) pump(null);
+            };
     private final FluidFlushOutputs flush = new FluidFlushOutputs();
 
     public AirScrubberBlockEntity(BlockPos pos, BlockState state) {
@@ -84,7 +89,7 @@ public class AirScrubberBlockEntity extends MachineBlockEntity
         if (canOperate()
                 && TickPhase.every(this, 5)
                 && (pump == null || pump.getFluidPressure() == 0 || !pump.registerScrubber(this))) {
-            pump = findPump((ServerLevel) level);
+            pump(findPump((ServerLevel) level));
         }
 
         flush.provide((ServerLevel) level, this);
@@ -99,6 +104,23 @@ public class AirScrubberBlockEntity extends MachineBlockEntity
             }
         }
         return null;
+    }
+
+    private void pump(@Nullable AirPumpBlockEntity next) {
+        AirPumpBlockEntity held = pump;
+        if (next == held) return;
+        TransitionWatch watch =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (((ServerLevel) level)))
+                        .hbm$transitions();
+        if (held != null) watch.unwatch(held.getBlockPos().asLong(), pumpWatch);
+        pump = next;
+        if (next != null) watch.watch(next.getBlockPos().asLong(), pumpWatch);
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        pump(null);
     }
 
     @Override

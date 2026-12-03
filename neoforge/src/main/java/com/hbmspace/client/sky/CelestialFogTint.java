@@ -38,7 +38,7 @@ public final class CelestialFogTint {
         if (provider instanceof WorldProviderLaythe && camera.getFluidInCamera() == FogType.WATER)
             return .03F;
         if (provider instanceof WorldProviderDuna) {
-            float storm = DunaStormClient.smoothed();
+            float storm = DunaStormClient.smoothed(level);
             if (storm >= .25F) return storm * storm * .075F;
         }
         CBT_Atmosphere atmosphere = CelestialBody.getTrait(level, CBT_Atmosphere.class);

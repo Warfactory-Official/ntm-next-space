@@ -38,6 +38,7 @@ import com.hbm.util.GameTime;
 import com.hbmspace.client.sky.PlanetInfo;
 import com.hbmspace.dim.CelestialBody;
 import com.hbmspace.dim.CloudProviderCelestial;
+import com.hbmspace.dim.SolarSystemWorldSavedData;
 import com.hbmspace.dim.WorldProviderCelestial;
 import com.hbmspace.dim.trait.CBT_Atmosphere.FluidEntry;
 import com.hbmspace.dim.trait.CBT_Atmosphere;
@@ -106,7 +107,8 @@ public final class AtmosphereRenderUtil {
             return 0.35F;
         }
 
-        CBT_Atmosphere atmosphere = body.getTrait(CBT_Atmosphere.class);
+        CBT_Atmosphere atmosphere =
+                body.getTrait(SolarSystemWorldSavedData.CLIENT, CBT_Atmosphere.class);
         if (atmosphere != null) {
             float pressure = Mth.clamp((float) atmosphere.getPressure(), 0.0F, 3.0F);
             if (pressure <= 0.02F) {
@@ -127,7 +129,8 @@ public final class AtmosphereRenderUtil {
             return OPAQUE_ATMOSPHERE_PRESSURE;
         }
 
-        CBT_Atmosphere atmosphere = body.getTrait(CBT_Atmosphere.class);
+        CBT_Atmosphere atmosphere =
+                body.getTrait(SolarSystemWorldSavedData.CLIENT, CBT_Atmosphere.class);
         if (atmosphere == null) {
             return 0.0F;
         }
@@ -160,7 +163,8 @@ public final class AtmosphereRenderUtil {
             return WorldProviderCelestial.getAtmosphereFluidColor(body.gas);
         }
 
-        CBT_Atmosphere atmosphere = body.getTrait(CBT_Atmosphere.class);
+        CBT_Atmosphere atmosphere =
+                body.getTrait(SolarSystemWorldSavedData.CLIENT, CBT_Atmosphere.class);
         if (atmosphere != null && !atmosphere.fluids.isEmpty()) {
             double totalPressure = 0.0D;
             double r = 0.0D;
@@ -206,7 +210,8 @@ public final class AtmosphereRenderUtil {
                     Mth.clamp(gasColor.z / gasPeak, 0.0D, 1.0D));
         }
 
-        CBT_Atmosphere atmosphere = body.getTrait(CBT_Atmosphere.class);
+        CBT_Atmosphere atmosphere =
+                body.getTrait(SolarSystemWorldSavedData.CLIENT, CBT_Atmosphere.class);
         return CloudProviderCelestial.getTintedCloudColor(atmosphere, baseClouds);
     }
 
@@ -215,15 +220,17 @@ public final class AtmosphereRenderUtil {
             return 1.0F;
         }
 
-        CBT_Atmosphere atmosphere = body.getTrait(CBT_Atmosphere.class);
+        CBT_Atmosphere atmosphere =
+                body.getTrait(SolarSystemWorldSavedData.CLIENT, CBT_Atmosphere.class);
         return CloudProviderCelestial.getCloudTintStrength(atmosphere);
     }
 
     public static float getBodyCloudStormDarkness(CelestialBody body, float partialTicks) {
-        CBT_Weather weather = body.getTrait(CBT_Weather.class);
+        CBT_Weather weather = body.getTrait(SolarSystemWorldSavedData.CLIENT, CBT_Weather.class);
         float targetDarkness = 0.0F;
 
-        if (weather != null && CBT_Weather.supportsWeather(body)) {
+        if (weather != null
+                && CBT_Weather.supportsWeather(SolarSystemWorldSavedData.CLIENT, body)) {
             float rainStrength = weather.getRainStrength(partialTicks);
             float thunderStrength = weather.getThunderStrength(partialTicks);
             float rainStateDarkness = weather.raining ? 0.22F : 0.0F;
@@ -240,12 +247,15 @@ public final class AtmosphereRenderUtil {
     }
 
     public static float getBodyCloudLightningStrength(CelestialBody body, float partialTicks) {
-        CBT_Weather weather = body.getTrait(CBT_Weather.class);
-        if (weather == null || !CBT_Weather.supportsWeather(body) || !weather.canSpawnLightning) {
+        CBT_Weather weather = body.getTrait(SolarSystemWorldSavedData.CLIENT, CBT_Weather.class);
+        if (weather == null
+                || !CBT_Weather.supportsWeather(SolarSystemWorldSavedData.CLIENT, body)
+                || !weather.canSpawnLightning) {
             return 0.0F;
         }
 
-        float lightningActivity = CBT_Weather.getLightningActivityFactor(body);
+        float lightningActivity =
+                CBT_Weather.getLightningActivityFactor(SolarSystemWorldSavedData.CLIENT, body);
         if (isEveLightningBody(body)) {
             return Mth.clamp(lightningActivity, 0.0F, 1.0F);
         }

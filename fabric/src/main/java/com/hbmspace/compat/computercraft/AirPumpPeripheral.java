@@ -24,6 +24,7 @@ import com.hbm.inventory.fluid.NTMFluids;
 import com.hbmspace.blockentity.machine.AirPumpBlockEntity;
 import com.hbmspace.dim.trait.CBT_Atmosphere.FluidEntry;
 import com.hbmspace.dim.trait.CBT_Atmosphere;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import java.util.List;
 import net.minecraft.world.level.material.Fluid;
@@ -85,17 +86,17 @@ public final class AirPumpPeripheral extends SnapshotPeripheral<AirPumpBlockEnti
     }
 
     @LuaFunction
-    public Object[] getAtmosphereDetails() {
+    public Object[] getAtmosphereDetails() throws LuaException {
         return read(s -> (Object[]) s.refAt(DETAILS));
     }
 
     @LuaFunction
-    public Object[] getFluid() {
+    public Object[] getFluid() throws LuaException {
         return read(s -> new Object[] {s.intAt(FILL), s.intAt(MAX)});
     }
 
     @LuaFunction
-    public Object[] isSealed() {
-        return new Object[] {booleanAt(SEALED)};
+    public Object[] isSealed() throws LuaException {
+        return new Object[] {published().booleanAt(SEALED)};
     }
 }

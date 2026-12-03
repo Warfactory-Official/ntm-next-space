@@ -49,8 +49,9 @@ public final class WeatherParticleTint implements ParticleSpawns.Listener {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null || !(particle instanceof SingleQuadParticle quad)) return;
         WorldProviderCelestial provider = WorldProviderCelestial.of(level);
-        if (provider == null || !provider.hasWeatherCycle() || level.getRainLevel(1.0F) <= 0.0F)
-            return;
+        if (provider == null
+                || !provider.hasWeatherCycle(level)
+                || level.getRainLevel(1.0F) <= 0.0F) return;
 
         ParticleType<?> type = options.getType();
         boolean rain = type == ParticleTypes.RAIN;
@@ -65,7 +66,7 @@ public final class WeatherParticleTint implements ParticleSpawns.Listener {
             return;
         }
 
-        int color = provider.getWeatherColor();
+        int color = provider.getWeatherColor(level);
         quad.setColor(ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color));
         if (rain) quad.setSpriteFromAge(new Fixed(generic(level.getRandom().nextInt(3))));
     }

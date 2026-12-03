@@ -31,13 +31,13 @@ import org.jspecify.annotations.Nullable;
 public class GeysierDCMBlock extends Block implements TickingEntityBlock {
     public static final MapCodec<GeysierDCMBlock> CODEC = simpleCodec(GeysierDCMBlock::new);
 
-    public GeysierDCMBlock(Properties properties) {
-        super(properties);
-    }
-
     @Override
     protected MapCodec<? extends GeysierDCMBlock> codec() {
         return CODEC;
+    }
+
+    public GeysierDCMBlock(Properties properties) {
+        super(properties);
     }
 
     @Override

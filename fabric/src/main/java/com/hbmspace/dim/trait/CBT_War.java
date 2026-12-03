@@ -38,6 +38,7 @@ package com.hbmspace.dim.trait;
 
 import com.hbm.platform.ServerEvents;
 import com.hbmspace.dim.CelestialBody;
+import com.hbmspace.dim.SolarSystemWorldSavedData;
 import io.netty.buffer.ByteBuf;
 import io.netty.handler.codec.DecoderException;
 import java.util.ArrayList;
@@ -48,6 +49,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Utf8String;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.Level;
 
 public class CBT_War extends CelestialBodyTrait {
@@ -110,7 +112,10 @@ public class CBT_War extends CelestialBodyTrait {
 
     @Override
     public void update(boolean isRemote, CelestialBody body) {
-        if (isRemote || !ServerEvents.getCurrentServer().tickRateManager().runsNormally()) return;
+        if (isRemote) return;
+        MinecraftServer server = ServerEvents.getCurrentServer();
+        if (!server.tickRateManager().runsNormally()) return;
+        SolarSystemWorldSavedData data = SolarSystemWorldSavedData.get(server);
 
         for (int i = 0; i < this.getProjectiles().size(); i++) {
             Projectile projectile = this.getProjectiles().get(i);
@@ -127,11 +132,13 @@ public class CBT_War extends CelestialBodyTrait {
 
                 if (this.health > 0) {
                     CelestialBody.damage(
-                            projectile.getDamage(), CelestialBody.getBody(projectile.getTarget()));
+                            data,
+                            projectile.getDamage(),
+                            CelestialBody.getBody(projectile.getTarget()));
                 } else {
                     CelestialBody target =
                             CelestialBody.getBody(projectile.getTarget()).getPlanet();
-                    target.modifyTraits(new CBT_Destroyed());
+                    target.modifyTraits(data, new CBT_Destroyed());
                     this.health = 0;
                 }
             }

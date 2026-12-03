@@ -36,6 +36,9 @@ package com.hbmspace.blockentity.machine;
 
 import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.blockentity.MachineBlockEntity;
+import com.hbm.blockentity.TransitionWatch;
+import com.hbm.capability.Binding;
+import com.hbm.capability.ForeignBridges;
 import com.hbm.inventory.fluid.NTMFluidProperties;
 import com.hbm.inventory.fluid.NTMFluids;
 import com.hbm.inventory.fluid.tank.FluidTankAccess;
@@ -53,6 +56,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.ValueInput;
@@ -78,6 +82,20 @@ public class AirPumpBlockEntity extends MachineBlockEntity
     private int recovering;
     private @Nullable AtmosphereBlob currentBlob;
     private @Nullable AirScrubberBlockEntity scrubber;
+    private final TransitionWatch.Watcher scrubberWatch =
+            (be, expired) -> {
+                if (be == scrubber) scrubber(null);
+            };
+    private final Binding volume =
+            new Binding() {
+                @Override
+                public void sever() {
+                    unregister();
+                }
+
+                @Override
+                public void rearm(BlockEntity be) {}
+            };
 
     public AirPumpBlockEntity(BlockPos pos, BlockState state) {
         super(AtmosphereBlockEntitiesSpace.AIR_PUMP.get(), pos, state, 0);
@@ -96,6 +114,7 @@ public class AirPumpBlockEntity extends MachineBlockEntity
 
             if (!registered) {
                 ChunkAtmosphereManager.proxy.registerAtmosphere(this);
+                ForeignBridges.of(this).bind(volume);
                 registered = true;
                 if (airFill > 1) recovering = 100;
             } else if (recovering > 0) {
@@ -151,7 +170,7 @@ public class AirPumpBlockEntity extends MachineBlockEntity
             hbm$syncSet$AirPumpBlockEntity$wasteFill((int) (wasteFill + 1));
         }
 
-        if (scrubber != null && !scrubber.isRemoved()) {
+        if (scrubber != null) {
             int scrubbed = scrubber.scrub(Mth.clamp(wasteFill, 0, FILL_RATE));
             hbm$syncSet$AirPumpBlockEntity$wasteFill((int) (wasteFill - (scrubbed)));
         }
@@ -193,6 +212,7 @@ public class AirPumpBlockEntity extends MachineBlockEntity
 
     private void unregister() {
         ChunkAtmosphereManager.proxy.unregisterAtmosphere(this);
+        ForeignBridges.of(this).unbind(volume);
         registered = false;
         currentBlob = null;
     }
@@ -200,7 +220,7 @@ public class AirPumpBlockEntity extends MachineBlockEntity
     @Override
     public void setRemoved() {
         super.setRemoved();
-        if (registered) unregister();
+        scrubber(null);
     }
 
     public boolean hasSeal() {
@@ -212,13 +232,22 @@ public class AirPumpBlockEntity extends MachineBlockEntity
     }
 
     public boolean registerScrubber(AirScrubberBlockEntity scrubber) {
-        if (isRemoved()) return false;
         if (tank.getFluid() != NTMFluids.OXYGEN) return false;
         if (this.scrubber == scrubber) return true;
-        if (this.scrubber != null && !this.scrubber.isRemoved() && this.scrubber.canOperate())
-            return false;
-        this.scrubber = scrubber;
+        if (this.scrubber != null && this.scrubber.canOperate()) return false;
+        scrubber(scrubber);
         return true;
+    }
+
+    private void scrubber(@Nullable AirScrubberBlockEntity next) {
+        AirScrubberBlockEntity held = scrubber;
+        if (next == held) return;
+        TransitionWatch watch =
+                ((com.hbm.interfaces.injected.ServerLevelExtension) (((ServerLevel) level)))
+                        .hbm$transitions();
+        if (held != null) watch.unwatch(held.getBlockPos().asLong(), scrubberWatch);
+        scrubber = next;
+        if (next != null) watch.watch(next.getBlockPos().asLong(), scrubberWatch);
     }
 
     @Override

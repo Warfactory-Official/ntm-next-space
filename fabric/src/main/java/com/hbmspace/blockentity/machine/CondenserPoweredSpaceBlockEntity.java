@@ -67,6 +67,7 @@ public class CondenserPoweredSpaceBlockEntity extends PoweredCondenserBlockEntit
         if (isDamaged()) {
             networkPackNT(150);
             hbm$syncSet$SteamCondenserBlockEntity$waterTimer(0);
+            throughput = 0;
             return;
         }
         super.tickServer();

@@ -33,7 +33,7 @@ public class OrbitalStationComputerMenu extends BlockEntityMenu<OrbitalStationCo
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    protected boolean usableBy(Player player) {
         return true;
     }
 

@@ -20,15 +20,32 @@
 package com.hbmspace.mixin;
 
 import com.hbmspace.dim.CelestialHandler;
+import com.hbmspace.dim.SolarSystemWorldSavedData;
 import java.util.function.BooleanSupplier;
 import net.minecraft.server.MinecraftServer;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(MinecraftServer.class)
-public abstract class MixinMinecraftServer {
+public abstract class MixinMinecraftServer implements SolarSystemWorldSavedData.Carrier {
+    @Unique private SolarSystemWorldSavedData hbmspace$solarSystem;
+
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void hbmspace$loadSolarSystem(CallbackInfo ci) {
+        hbmspace$solarSystem =
+                ((MinecraftServer) (Object) this)
+                        .getDataStorage()
+                        .computeIfAbsent(SolarSystemWorldSavedData.TYPE);
+    }
+
+    @Override
+    public SolarSystemWorldSavedData hbmspace$solarSystem() {
+        return hbmspace$solarSystem;
+    }
+
     @Inject(
             method = "tickServer",
             at =

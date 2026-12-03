@@ -76,7 +76,7 @@ public final class CelestialClouds implements CloudLayers.Renderer {
 
         int count =
                 WorldProviderCelestial.getCloudLayerCount(
-                        CelestialBody.getBody(level).getTrait(CBT_Atmosphere.class));
+                        CelestialBody.getTrait(level, CBT_Atmosphere.class));
         long dimension = level.dimension().identifier().hashCode();
         double time = gameTime + partialTicks;
 

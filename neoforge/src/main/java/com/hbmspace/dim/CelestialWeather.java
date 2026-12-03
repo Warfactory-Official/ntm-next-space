@@ -33,8 +33,9 @@ public final class CelestialWeather implements LevelWeather.Owner {
         if (provider == null && !CelestialBody.inOrbit(level)) return false;
 
         CBT_Weather weather =
-                provider != null && provider.hasWeatherCycle()
-                        ? CBT_Weather.ensureTrait(provider.body())
+                provider != null && provider.hasWeatherCycle(level)
+                        ? CBT_Weather.ensureTrait(
+                                SolarSystemWorldSavedData.get(level), provider.body())
                         : null;
         if (weather == null) {
             apply(level, 0.0F, 0.0F);
@@ -50,11 +51,12 @@ public final class CelestialWeather implements LevelWeather.Owner {
         WorldProviderCelestial provider = WorldProviderCelestial.of(level);
         if (provider == null) return;
 
-        CBT_Weather weather = CBT_Weather.ensureTrait(provider.body());
+        SolarSystemWorldSavedData data = SolarSystemWorldSavedData.get(level);
+        CBT_Weather weather = CBT_Weather.ensureTrait(data, provider.body());
         if (weather != null) {
             RandomSource rand = level.getRandom();
             weather.forceClear(rand, rand.nextInt(168000) + 12000);
-            SolarSystemWorldSavedData.get(level).setDirty();
+            data.setDirty();
         }
 
         apply(level, 0.0F, 0.0F);

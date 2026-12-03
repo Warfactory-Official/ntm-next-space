@@ -71,6 +71,11 @@ import net.minecraft.world.level.material.Fluid;
 import org.jspecify.annotations.Nullable;
 
 public class CelestialBody {
+    public interface Traits {
+
+        @Nullable Map<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> getTraits(
+                String bodyName);
+    }
 
     public String name;
 
@@ -253,30 +258,33 @@ public class CelestialBody {
     }
 
     public static void setTraits(Level level, CelestialBodyTrait... traits) {
-        getBody(level).setTraits(traits);
+        getBody(level).setTraits(SolarSystemWorldSavedData.get(level), traits);
     }
 
     public static void setTraits(
             Level level, Map<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> traits) {
-        getBody(level).setTraits(traits);
+        getBody(level).setTraits(SolarSystemWorldSavedData.get(level), traits);
     }
 
-    public void setTraits(CelestialBodyTrait... traits) {
-        SolarSystemWorldSavedData.get().setTraits(name, traits);
+    public void setTraits(SolarSystemWorldSavedData data, CelestialBodyTrait... traits) {
+        data.setTraits(name, traits);
     }
 
-    public void setTraits(Map<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> traits) {
-        setTraits(traits.values().toArray(new CelestialBodyTrait[0]));
+    public void setTraits(
+            SolarSystemWorldSavedData data,
+            Map<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> traits) {
+        setTraits(data, traits.values().toArray(new CelestialBodyTrait[0]));
     }
 
     public static HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> getTraits(
             Level level) {
-        return getBody(level).getTraits();
+        return getBody(level).getTraits(SolarSystemWorldSavedData.get(level));
     }
 
-    public HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> getTraits() {
+    public HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> getTraits(
+            SolarSystemWorldSavedData data) {
         HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> currentTraits =
-                SolarSystemWorldSavedData.get().getTraits(name);
+                data.getTraits(name);
 
         if (currentTraits == null) {
             currentTraits = new HashMap<>();
@@ -299,26 +307,26 @@ public class CelestialBody {
     }
 
     public static void modifyTraits(Level level, CelestialBodyTrait... traits) {
-        getBody(level).modifyTraits(traits);
+        getBody(level).modifyTraits(SolarSystemWorldSavedData.get(level), traits);
     }
 
-    public void modifyTraits(CelestialBodyTrait... traits) {
+    public void modifyTraits(SolarSystemWorldSavedData data, CelestialBodyTrait... traits) {
         HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> currentTraits =
-                getTraits();
+                getTraits(data);
 
         for (CelestialBodyTrait trait : traits) {
             currentTraits.put(trait.getClass(), trait);
         }
 
-        setTraits(currentTraits);
+        setTraits(data, currentTraits);
     }
 
     public static void clearTraits(Level level) {
-        getBody(level).clearTraits();
+        getBody(level).clearTraits(SolarSystemWorldSavedData.get(level));
     }
 
-    public void clearTraits() {
-        SolarSystemWorldSavedData.get().clearTraits(name);
+    public void clearTraits(SolarSystemWorldSavedData data) {
+        data.clearTraits(name);
     }
 
     public static void degas(Level level) {
@@ -489,9 +497,9 @@ public class CelestialBody {
         return hasUpdated;
     }
 
-    public static void updateSwarms() {
+    public static void updateSwarms(SolarSystemWorldSavedData data) {
         HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> currentTraits =
-                SolarSystem.kerbol.getTraits();
+                SolarSystem.kerbol.getTraits(data);
 
         CBT_Dyson dyson = (CBT_Dyson) currentTraits.get(CBT_Dyson.class);
         if (dyson == null) return;
@@ -500,12 +508,12 @@ public class CelestialBody {
     }
 
     public static void damage(int dmg, Level level) {
-        damage(dmg, getBody(level));
+        damage(SolarSystemWorldSavedData.get(level), dmg, getBody(level));
     }
 
-    public static void damage(int dmg, CelestialBody body) {
+    public static void damage(SolarSystemWorldSavedData data, int dmg, CelestialBody body) {
         HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> currentTraits =
-                body.getTraits();
+                body.getTraits(data);
 
         CBT_War war = (CBT_War) currentTraits.get(CBT_War.class);
         if (war == null) {
@@ -519,7 +527,7 @@ public class CelestialBody {
             war.health -= dmg;
         }
 
-        body.setTraits(currentTraits);
+        body.setTraits(data, currentTraits);
     }
 
     public static Collection<CelestialBody> getAllBodies() {
@@ -562,7 +570,7 @@ public class CelestialBody {
         if (inOrbit(level)) {
             OrbitalStation station =
                     !level.isClientSide()
-                            ? OrbitalStation.getStationFromPosition(x, z)
+                            ? OrbitalStation.getStationFromPosition(level, x, z)
                             : OrbitalStation.clientStation;
             return new Target(station.orbiting, true, station.hasStation);
         }
@@ -589,7 +597,7 @@ public class CelestialBody {
                         entity.level().isClientSide()
                                 ? OrbitalStation.clientStation
                                 : OrbitalStation.getStationFromPosition(
-                                        entity.getBlockX(), entity.getBlockZ());
+                                        entity.level(), entity.getBlockX(), entity.getBlockZ());
 
                 float gravity = AstronomyUtil.STANDARD_GRAVITY * station.gravityMultiplier;
                 if (gravity < 0.2) return 0;
@@ -620,12 +628,12 @@ public class CelestialBody {
     }
 
     public static boolean hasTrait(Level level, Class<? extends CelestialBodyTrait> trait) {
-        return getBody(level).hasTrait(trait);
+        return getBody(level).hasTrait(SolarSystemWorldSavedData.traits(level), trait);
     }
 
     public static <T extends CelestialBodyTrait> @Nullable T getTrait(
             Level level, Class<? extends T> trait) {
-        return getBody(level).getTrait(trait);
+        return getBody(level).getTrait(SolarSystemWorldSavedData.traits(level), trait);
     }
 
     public static boolean hasDefaultTrait(Level level, Class<? extends CelestialBodyTrait> trait) {
@@ -705,18 +713,18 @@ public class CelestialBody {
         return Math.max(level, minProcessingLevel);
     }
 
-    public boolean hasTrait(Class<? extends CelestialBodyTrait> trait) {
-        return currentTraits().containsKey(trait);
+    public boolean hasTrait(Traits side, Class<? extends CelestialBodyTrait> trait) {
+        return currentTraits(side).containsKey(trait);
     }
 
     @SuppressWarnings("unchecked")
-    public <T extends CelestialBodyTrait> @Nullable T getTrait(Class<? extends T> trait) {
-        return (T) currentTraits().get(trait);
+    public <T extends CelestialBodyTrait> @Nullable T getTrait(
+            Traits side, Class<? extends T> trait) {
+        return (T) currentTraits(side).get(trait);
     }
 
-    Map<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> currentTraits() {
-        Map<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> current =
-                SolarSystemWorldSavedData.readTraits(name);
+    Map<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> currentTraits(Traits side) {
+        Map<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> current = side.getTraits(name);
         return current != null ? current : this.traits;
     }
 

@@ -167,6 +167,7 @@ public final class RocketStruct {
     }
 
     public List<Component> findIssues(
+            CelestialBody.Traits traits,
             int stageNum,
             @Nullable CelestialBody from,
             @Nullable CelestialBody to,
@@ -217,7 +218,7 @@ public final class RocketStruct {
         }
 
         if (from != null && to != null) {
-            int fuelRequirement = getFuelRequired(stageNum, from, to, fromOrbit, toOrbit);
+            int fuelRequirement = getFuelRequired(traits, stageNum, from, to, fromOrbit, toOrbit);
             int fuelCapacity = getFuelCapacity(stageNum);
 
             if (fuelRequirement == Integer.MAX_VALUE) {
@@ -260,6 +261,7 @@ public final class RocketStruct {
     }
 
     public boolean hasSufficientFuel(
+            CelestialBody.Traits traits,
             @Nullable CelestialBody from,
             @Nullable CelestialBody to,
             boolean fromOrbit,
@@ -270,7 +272,7 @@ public final class RocketStruct {
 
         if (stages.isEmpty()) return from == to && fromOrbit && !toOrbit;
 
-        return getFuelCapacity(0) >= getFuelRequired(0, from, to, fromOrbit, toOrbit);
+        return getFuelCapacity(0) >= getFuelRequired(traits, 0, from, to, fromOrbit, toOrbit);
     }
 
     private int getFuelCapacity(int stageNum) {
@@ -281,6 +283,7 @@ public final class RocketStruct {
     }
 
     private int getFuelRequired(
+            CelestialBody.Traits traits,
             int stageNum,
             @Nullable CelestialBody from,
             @Nullable CelestialBody to,
@@ -291,6 +294,7 @@ public final class RocketStruct {
         if (stage.fuselage == null || stage.thruster == null) return -1;
 
         return SolarSystem.getCostBetween(
+                traits,
                 from,
                 to,
                 getLaunchMass(stageNum),

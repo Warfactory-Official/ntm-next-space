@@ -155,6 +155,25 @@ public class LaunchPadRocket extends MultiblockCoreBlock
     }
 
     @Override
+    public boolean visitItemPlacementCells(
+            Level level,
+            PlacementTarget target,
+            Player player,
+            ItemStack stack,
+            FootprintVisitor visitor) {
+        var tag = placementTag(stack, player, RocketryBlocksSpace.LAUNCH_PAD_ROCKET_BE.get());
+        if (tag != null) {
+            visitTower(
+                    target.core(),
+                    target.facing(),
+                    tag.getIntOr("tower", 0),
+                    level.getMaxY(),
+                    visitor);
+        }
+        return true;
+    }
+
+    @Override
     protected void visitTeardownCells(
             LevelAccessor level, BlockPos core, Direction facing, FootprintVisitor visitor) {
         footprint(facing).visit(core, visitor);

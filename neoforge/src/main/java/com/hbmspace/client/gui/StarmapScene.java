@@ -43,6 +43,7 @@ import com.hbmspace.client.gui.StardarMapRenderState.Textured;
 import com.hbmspace.client.sky.PlanetInfo;
 import com.hbmspace.client.sky.SkyPipelines;
 import com.hbmspace.dim.CelestialBody;
+import com.hbmspace.dim.SolarSystemWorldSavedData;
 import com.hbmspace.dim.trait.CBT_Impact;
 import com.hbmspace.dim.trait.CBT_Lights;
 import com.hbmspace.handler.CelestialNukeShockHandler.ShockStatus;
@@ -615,8 +616,8 @@ final class StarmapScene {
             double dayTicks,
             float textureUOffset,
             long gameTime) {
-        CBT_Impact impact = body.getTrait(CBT_Impact.class);
-        CBT_Lights light = body.getTrait(CBT_Lights.class);
+        CBT_Impact impact = body.getTrait(SolarSystemWorldSavedData.CLIENT, CBT_Impact.class);
+        CBT_Lights light = body.getTrait(SolarSystemWorldSavedData.CLIENT, CBT_Lights.class);
         List<ShockStatus> nukeShocks = CelestialNukeShockHandler.getClientShocks(body, gameTime);
         double impactTime = impact != null ? dayTicks - impact.time : 0.0D;
         float impactAnimationTime = impact != null ? (float) impactTime : -1.0F;

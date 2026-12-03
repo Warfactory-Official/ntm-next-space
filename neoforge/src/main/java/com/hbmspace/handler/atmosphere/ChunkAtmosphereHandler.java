@@ -85,16 +85,32 @@ public class ChunkAtmosphereHandler {
     public static final int CROP_GROWTH_CONVERSION = 15;
     public static final int GRASS_GROWTH_CONVERSION = 100;
 
-    private final Map<ServerLevel, LevelAtmosphere> levels = new IdentityHashMap<>();
+    public interface Carrier {
 
-    private static final class LevelAtmosphere {
+        @Nullable LevelAtmosphere hbmspace$atmosphere();
+
+        void hbmspace$setAtmosphere(LevelAtmosphere atmosphere);
+    }
+
+    public static final class LevelAtmosphere {
         final Map<AtmosphereProvider, AtmosphereBlob> blobs = new LinkedHashMap<>();
         final Queue<Growth> growths = new ArrayDeque<>();
         Long2ObjectLinkedOpenHashMap<BlockState> changes = new Long2ObjectLinkedOpenHashMap<>();
+
+        private LevelAtmosphere() {}
     }
 
-    private LevelAtmosphere state(ServerLevel level) {
-        return levels.computeIfAbsent(level, l -> new LevelAtmosphere());
+    private static @Nullable LevelAtmosphere existing(ServerLevel level) {
+        return ((com.hbmspace.handler.atmosphere.ChunkAtmosphereHandler.Carrier) (level))
+                .hbmspace$atmosphere();
+    }
+
+    private static LevelAtmosphere state(ServerLevel level) {
+        Carrier carrier =
+                ((com.hbmspace.handler.atmosphere.ChunkAtmosphereHandler.Carrier) (level));
+        LevelAtmosphere state = carrier.hbmspace$atmosphere();
+        if (state == null) carrier.hbmspace$setAtmosphere(state = new LevelAtmosphere());
+        return state;
     }
 
     private static Fluid earthAir() {
@@ -116,7 +132,7 @@ public class ChunkAtmosphereHandler {
             ServerLevel level, BlockPos pos, @Nullable AtmosphereBlob excludeBlob) {
         CBT_Atmosphere atmosphere = getCelestialAtmosphere(level);
 
-        LevelAtmosphere state = levels.get(level);
+        LevelAtmosphere state = existing(level);
         if (state != null) {
             for (AtmosphereBlob blob : state.blobs.values()) {
                 if (blob == excludeBlob) continue;
@@ -147,7 +163,7 @@ public class ChunkAtmosphereHandler {
 
     public List<AtmosphereBlob> getBlobs(ServerLevel level, BlockPos pos) {
         List<AtmosphereBlob> inBlobs = new ArrayList<>();
-        LevelAtmosphere state = levels.get(level);
+        LevelAtmosphere state = existing(level);
         if (state == null) return inBlobs;
 
         for (AtmosphereBlob blob : state.blobs.values()) {
@@ -158,7 +174,7 @@ public class ChunkAtmosphereHandler {
     }
 
     public boolean hasAtmosphere(ServerLevel level, BlockPos pos) {
-        LevelAtmosphere state = levels.get(level);
+        LevelAtmosphere state = existing(level);
         if (state == null) return false;
 
         for (AtmosphereBlob blob : state.blobs.values()) {
@@ -174,7 +190,7 @@ public class ChunkAtmosphereHandler {
 
     public List<AtmosphereBlob> getBlobsWithinRadius(ServerLevel level, BlockPos pos, int radius) {
         List<AtmosphereBlob> list = new ArrayList<>();
-        LevelAtmosphere state = levels.get(level);
+        LevelAtmosphere state = existing(level);
         if (state == null) return list;
 
         double radiusSqr = radius * radius;
@@ -307,7 +323,7 @@ public class ChunkAtmosphereHandler {
     }
 
     public void unregisterAtmosphere(AtmosphereProvider handler) {
-        LevelAtmosphere state = levels.get((ServerLevel) handler.getLevel());
+        LevelAtmosphere state = existing((ServerLevel) handler.getLevel());
         if (state != null) state.blobs.remove(handler);
     }
 
@@ -354,7 +370,7 @@ public class ChunkAtmosphereHandler {
 
     public void blockChanged(
             ServerLevel level, BlockPos pos, BlockState oldState, BlockState newState) {
-        LevelAtmosphere state = levels.get(level);
+        LevelAtmosphere state = existing(level);
         if (state == null || state.blobs.isEmpty()) return;
         if (mayReseal(level, pos, oldState, newState)
                 || !oldState.is(newState.getBlock())
@@ -440,9 +456,9 @@ public class ChunkAtmosphereHandler {
     }
 
     public void serverTick(MinecraftServer server) {
-        for (Map.Entry<ServerLevel, LevelAtmosphere> entry : new ArrayList<>(levels.entrySet())) {
-            ServerLevel level = entry.getKey();
-            LevelAtmosphere state = entry.getValue();
+        for (ServerLevel level : server.getAllLevels()) {
+            LevelAtmosphere state = existing(level);
+            if (state == null) continue;
 
             processChanges(level, state);
             tickTerraforming(level, state);
@@ -453,10 +469,6 @@ public class ChunkAtmosphereHandler {
                 blob.checkGrowth();
             }
         }
-    }
-
-    public void serverStopping() {
-        levels.clear();
     }
 
     private void tickTerraforming(ServerLevel level, LevelAtmosphere state) {

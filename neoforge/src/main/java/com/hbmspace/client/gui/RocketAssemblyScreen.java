@@ -39,6 +39,7 @@ import com.hbm.packet.PacketWire;
 import com.hbm.util.GameTime;
 import com.hbmspace.HbmSpace;
 import com.hbmspace.blockentity.machine.RocketAssemblyBlockEntity;
+import com.hbmspace.dim.SolarSystemWorldSavedData;
 import com.hbmspace.dim.Target;
 import com.hbmspace.handler.RocketStruct;
 import com.hbmspace.inventory.container.RocketAssemblyMenu;
@@ -133,7 +134,13 @@ public class RocketAssemblyScreen extends InfoContainerScreen<RocketAssemblyMenu
         graphics.pose().pushMatrix();
         graphics.pose().scale(0.5F, 0.5F);
         List<Component> issues =
-                rocket.findIssues(stage, from.body(), to.body(), from.inOrbit(), to.inOrbit());
+                rocket.findIssues(
+                        SolarSystemWorldSavedData.CLIENT,
+                        stage,
+                        from.body(),
+                        to.body(),
+                        from.inOrbit(),
+                        to.inOrbit());
         for (int i = 0; i < issues.size(); i++) {
             graphics.text(font, issues.get(i), 65 * 2, 5 * 2 + i * 8, 0xFFFFFFFF, true);
         }

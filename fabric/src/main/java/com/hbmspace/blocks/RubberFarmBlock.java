@@ -46,17 +46,18 @@ import org.jspecify.annotations.Nullable;
 
 public class RubberFarmBlock extends Block {
     public static final MapCodec<RubberFarmBlock> CODEC = simpleCodec(RubberFarmBlock::new);
+
+    @Override
+    protected MapCodec<? extends RubberFarmBlock> codec() {
+        return CODEC;
+    }
+
     public static final BooleanProperty MOIST = BooleanProperty.create("moist");
     private static final VoxelShape SHAPE = Block.column(16.0, 0.0, 15.0);
 
     public RubberFarmBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(MOIST, false));
-    }
-
-    @Override
-    protected MapCodec<? extends RubberFarmBlock> codec() {
-        return CODEC;
     }
 
     @Override

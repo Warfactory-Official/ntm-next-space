@@ -27,6 +27,7 @@ import com.hbmspace.dim.Target;
 import com.hbmspace.handler.RocketStruct;
 import com.hbmspace.items.VOTVdriveItem;
 import com.hbmspace.items.weapon.CustomRocketItem;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import java.util.ArrayList;
 import java.util.List;
@@ -95,27 +96,27 @@ public final class RocketPadPeripheral extends SnapshotPeripheral<LaunchPadRocke
     }
 
     @LuaFunction
-    public Object[] getEnergyInfo() {
+    public Object[] getEnergyInfo() throws LuaException {
         return read(s -> new Object[] {s.longAt(POWER), LaunchPadRocketBlockEntity.MAX_POWER});
     }
 
     @LuaFunction
-    public Object[] getFuel() {
+    public Object[] getFuel() throws LuaException {
         return read(s -> (Object[]) Objects.requireNonNull(s.refAt(FUEL)));
     }
 
     @LuaFunction
-    public Object[] getSolidFuel() {
+    public Object[] getSolidFuel() throws LuaException {
         return read(s -> new Object[] {s.intAt(SOLID), s.intAt(SOLID_MAX)});
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] canLaunch() {
+    public Object[] canLaunch() throws LuaException {
         return new Object[] {machine().canLaunch()};
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] getRocketStats() {
+    public Object[] getRocketStats() throws LuaException {
         RocketStruct rocket =
                 CustomRocketItem.get(machine().getItem(LaunchPadRocketBlockEntity.SLOT_ROCKET));
         if (rocket == null) return new Object[] {null, ""};
@@ -123,13 +124,13 @@ public final class RocketPadPeripheral extends SnapshotPeripheral<LaunchPadRocke
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] launch() {
+    public Object[] launch() throws LuaException {
         machine().launch(null);
         return new Object[] {};
     }
 
     @LuaFunction(mainThread = true)
-    public Object[] getDestination() {
+    public Object[] getDestination() throws LuaException {
         LaunchPadRocketBlockEntity pad = machine();
         ItemStack drive = pad.getItem(LaunchPadRocketBlockEntity.SLOT_DRIVE);
         if (!(drive.getItem() instanceof VOTVdriveItem))

@@ -50,6 +50,7 @@ import com.hbmspace.client.render.TerrainRenders;
 import com.hbmspace.client.render.TrinketFiguresSpace;
 import com.hbmspace.client.render.Vol2Renderer;
 import com.hbmspace.client.render.XenonThrusterRenderer;
+import com.hbmspace.client.render.flywheel.TorexGpuSpace;
 import com.hbmspace.client.render.mob.MobRenders;
 import com.hbmspace.client.render.mob.SiegeRenders;
 import com.hbmspace.client.sky.CelestialLightmapTint;
@@ -143,6 +144,7 @@ public final class SpaceClient {
     }
 
     public static void registerFlywheelVisualizers() {
+        TorexGpuSpace.register();
         AtmosphereRenders.registerVisualizers();
         StationRenders.registerVisualizers();
         SkyRenders.registerVisualizers();

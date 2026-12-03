@@ -31,13 +31,13 @@ import net.minecraft.world.level.block.state.BlockState;
 public class RubberGrass extends Block {
     public static final MapCodec<RubberGrass> CODEC = simpleCodec(RubberGrass::new);
 
-    public RubberGrass(Properties properties) {
-        super(properties);
-    }
-
     @Override
     protected MapCodec<? extends RubberGrass> codec() {
         return CODEC;
+    }
+
+    public RubberGrass(Properties properties) {
+        super(properties);
     }
 
     @Override

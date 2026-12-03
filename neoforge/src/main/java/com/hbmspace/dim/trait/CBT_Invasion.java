@@ -233,7 +233,7 @@ public class CBT_Invasion extends CelestialBodyTrait {
                 if (!bossSpawned) {
                     UFOEntity boss = spawnBoss(level);
                     bossSpawned = bossUUID != null;
-                    if (bossSpawned) SolarSystemWorldSavedData.get().setDirty();
+                    if (bossSpawned) SolarSystemWorldSavedData.get(level).setDirty();
                     return boss;
                 }
             }
@@ -306,13 +306,14 @@ public class CBT_Invasion extends CelestialBodyTrait {
     }
 
     public static void onDeath(LivingEntity entity) {
-        if (!(entity.level() instanceof ServerLevel)) return;
+        if (!(entity.level() instanceof ServerLevel level)) return;
         if (!(entity instanceof SiegeUFOEntity)
                 && !(entity instanceof SiegeCraftEntity)
                 && !(entity instanceof UFOEntity)) return;
-        CelestialBody body = invasionBody(entity);
+        SolarSystemWorldSavedData data = SolarSystemWorldSavedData.get(level);
+        CelestialBody body = invasionBody(data, entity);
         if (body == null) return;
-        CBT_Invasion invasion = body.getTrait(CBT_Invasion.class);
+        CBT_Invasion invasion = body.getTrait(data, CBT_Invasion.class);
         if (invasion != null) invasion.onKill(entity, body);
     }
 
@@ -322,22 +323,24 @@ public class CBT_Invasion extends CelestialBodyTrait {
                 && reason != Entity.RemovalReason.DISCARDED
                 && reason != Entity.RemovalReason.UNLOADED_TO_CHUNK) return;
         if (entity instanceof LivingEntity living && living.isDeadOrDying()) {
-            if (SolarSystemWorldSavedData.getIfLive() != null) onDeath(living);
+            onDeath(living);
         } else if (reason != Entity.RemovalReason.UNLOADED_TO_CHUNK
                 && entity instanceof UFOEntity ufo) {
-            CelestialBody body = invasionBody(ufo);
+            SolarSystemWorldSavedData data = SolarSystemWorldSavedData.get(level);
+            CelestialBody body = invasionBody(data, ufo);
             if (body == null) return;
-            CBT_Invasion invasion = body.getTrait(CBT_Invasion.class);
+            CBT_Invasion invasion = body.getTrait(data, CBT_Invasion.class);
             invasion.bossSpawned = false;
             invasion.bossUUID = null;
-            SolarSystemWorldSavedData.get().setDirty();
+            data.setDirty();
         }
     }
 
-    private static @Nullable CelestialBody invasionBody(LivingEntity entity) {
+    private static @Nullable CelestialBody invasionBody(
+            SolarSystemWorldSavedData data, LivingEntity entity) {
         if (entity instanceof UFOEntity) {
             for (CelestialBody body : CelestialBody.getAllBodies()) {
-                CBT_Invasion invasion = body.getTrait(CBT_Invasion.class);
+                CBT_Invasion invasion = body.getTrait(data, CBT_Invasion.class);
                 if (invasion != null && entity.getUUID().equals(invasion.bossUUID)) return body;
             }
             return null;
@@ -356,14 +359,15 @@ public class CBT_Invasion extends CelestialBodyTrait {
         boolean boss =
                 wave >= 4 && entity instanceof UFOEntity && entity.getUUID().equals(bossUUID);
         if ((value == 0 && !boss) || !entity.addTag(COUNTED_DEATH)) return;
+        SolarSystemWorldSavedData data = SolarSystemWorldSavedData.get(entity.level());
         if (value != 0) {
             kills += value;
-            body.modifyTraits(this);
+            body.modifyTraits(data, this);
         }
 
         if (boss && entity.level() instanceof ServerLevel level) {
             HashMap<Class<? extends CelestialBodyTrait>, CelestialBodyTrait> currentTraits =
-                    body.getTraits();
+                    body.getTraits(data);
             currentTraits.remove(CBT_Invasion.class);
 
             broadcast(
@@ -371,7 +375,7 @@ public class CBT_Invasion extends CelestialBodyTrait {
                     Component.translatable("invasion.hbmspace.over")
                             .withStyle(ChatFormatting.YELLOW));
 
-            body.setTraits(currentTraits);
+            body.setTraits(data, currentTraits);
         }
     }
 

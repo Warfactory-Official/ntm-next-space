@@ -899,6 +899,7 @@ public final class SolarSystem {
     }
 
     public static int getCostBetween(
+            CelestialBody.Traits traits,
             CelestialBody from,
             CelestialBody to,
             int mass,
@@ -906,8 +907,8 @@ public final class SolarSystem {
             int isp,
             boolean fromOrbit,
             boolean toOrbit) {
-        double fromDrag = getAtmosphericDrag(from.getTrait(CBT_Atmosphere.class));
-        double toDrag = getAtmosphericDrag(to.getTrait(CBT_Atmosphere.class));
+        double fromDrag = getAtmosphericDrag(from.getTrait(traits, CBT_Atmosphere.class));
+        double toDrag = getAtmosphericDrag(to.getTrait(traits, CBT_Atmosphere.class));
 
         double launchDV =
                 fromOrbit ? 0 : SolarSystem.getLiftoffDeltaV(from, mass, thrust, fromDrag);

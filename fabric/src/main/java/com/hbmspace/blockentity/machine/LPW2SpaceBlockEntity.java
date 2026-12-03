@@ -91,7 +91,7 @@ public class LPW2SpaceBlockEntity extends LPW2BlockEntity
     public double lastTime;
     public double time;
 
-    private boolean attached;
+    private final PropulsionHandler.Attachment attachment = new PropulsionHandler.Attachment(this);
 
     public LPW2SpaceBlockEntity(BlockPos pos, BlockState state) {
         super(pos, state);
@@ -101,13 +101,13 @@ public class LPW2SpaceBlockEntity extends LPW2BlockEntity
     public void onGraphLoad(ServerLevel server) {
         if (!CelestialBody.inOrbit(server)) return;
         hbm$syncSet$LPW2SpaceBlockEntity$isOn(false);
-        attached = attachPropulsion(attached);
+        attachment.decide();
     }
 
     @Override
     public void setBlockState(BlockState state) {
         super.setBlockState(state);
-        if (level instanceof ServerLevel) attached = attachPropulsion(attached);
+        if (level instanceof ServerLevel) attachment.decide();
     }
 
     @Override
@@ -179,14 +179,6 @@ public class LPW2SpaceBlockEntity extends LPW2BlockEntity
                 27.5F,
                 1.0F,
                 20);
-    }
-
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
-        attached = attachPropulsion(attached);
-
-        com$hbm$blockentity$AudioLoop$setRemoved();
     }
 
     public double renderTime(float partialTicks) {
@@ -384,7 +376,9 @@ public class LPW2SpaceBlockEntity extends LPW2BlockEntity
         audioLoop(false, 0F);
     }
 
-    private void com$hbm$blockentity$AudioLoop$setRemoved() {
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
         hbm$audioRemove();
     }
 }

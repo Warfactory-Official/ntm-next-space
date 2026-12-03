@@ -102,8 +102,9 @@ public final class CommandWeatherPlanetary {
         Vec3 pos = source.getPosition();
         CelestialBody body =
                 CelestialBody.getTarget(level, Mth.floor(pos.x), Mth.floor(pos.z)).body();
-        CBT_Weather weather = CBT_Weather.ensureTrait(body);
-        if (weather == null || !CBT_Weather.supportsWeather(body)) throw NO_CYCLE.create();
+        SolarSystemWorldSavedData data = SolarSystemWorldSavedData.get(level);
+        CBT_Weather weather = CBT_Weather.ensureTrait(data, body);
+        if (weather == null || !CBT_Weather.supportsWeather(data, body)) throw NO_CYCLE.create();
 
         RandomSource rand = level.getRandom();
         int ticks = duration == -1 ? (300 + rand.nextInt(600)) * 20 : duration;
@@ -115,7 +116,7 @@ public final class CommandWeatherPlanetary {
 
         source.sendSuccess(
                 () -> Component.translatable("commands.weather.set." + kind.literal), true);
-        SolarSystemWorldSavedData.get(level).setDirty();
+        data.setDirty();
         return ticks;
     }
 }

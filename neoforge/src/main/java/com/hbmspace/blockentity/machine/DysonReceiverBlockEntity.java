@@ -40,6 +40,8 @@ import com.hbm.blockentity.SoundEmitter;
 import com.hbm.blockentity.machine.storage.CrateTungstenBlockEntity;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.blocks.multiblock.MultiblockSurface;
+import com.hbm.capability.Binding;
+import com.hbm.capability.ForeignBridges;
 import com.hbm.explosion.vanillant.ComposableExplosion;
 import com.hbm.explosion.vanillant.standard.AttenuatedRayBlockSelector;
 import com.hbm.explosion.vanillant.standard.BlockMutatorFire;
@@ -83,8 +85,8 @@ public class DysonReceiverBlockEntity extends MachineBlockEntity
     private static final int SHADE_REACH = 3;
     private static final int SHADE_FLOOR = 10;
 
-    private static final PositionWatchers<DysonReceiverBlockEntity> COLUMNS =
-            new PositionWatchers<>();
+    private static final PositionWatchers.Kind<DysonReceiverBlockEntity> COLUMNS =
+            PositionWatchers.kind();
 
     public boolean isReceiving;
     public int swarmId;
@@ -94,6 +96,19 @@ public class DysonReceiverBlockEntity extends MachineBlockEntity
 
     private boolean shaded;
     private boolean shadeKnown;
+    private final Binding columnWatch =
+            new Binding() {
+                @Override
+                public void sever() {
+                    watchColumns((ServerLevel) level, false);
+                }
+
+                @Override
+                public void rearm(BlockEntity be) {
+                    watchColumns((ServerLevel) level, true);
+                    shadeKnown = false;
+                }
+            };
 
     public DysonReceiverBlockEntity(BlockPos pos, BlockState state) {
         super(SkyBlockEntitiesSpace.DYSON_RECEIVER.get(), pos, state, 1);
@@ -113,6 +128,7 @@ public class DysonReceiverBlockEntity extends MachineBlockEntity
         hbm$syncSet$DysonReceiverBlockEntity$swarmId(
                 SatelliteFrequencyProvider.frequency(getItem(0)));
         watchColumns(server, true);
+        ForeignBridges.of(this).bind(columnWatch);
     }
 
     @Override
@@ -121,14 +137,6 @@ public class DysonReceiverBlockEntity extends MachineBlockEntity
         if (level instanceof ServerLevel)
             hbm$syncSet$DysonReceiverBlockEntity$swarmId(
                     SatelliteFrequencyProvider.frequency(getItem(0)));
-    }
-
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
-        if (level instanceof ServerLevel server) watchColumns(server, false);
-
-        com$hbm$blockentity$AudioLoop$setRemoved();
     }
 
     private void watchColumns(ServerLevel server, boolean watch) {
@@ -416,7 +424,9 @@ public class DysonReceiverBlockEntity extends MachineBlockEntity
         audioLoop(false, 0F);
     }
 
-    private void com$hbm$blockentity$AudioLoop$setRemoved() {
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
         hbm$audioRemove();
     }
 }

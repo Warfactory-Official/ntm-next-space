@@ -22,6 +22,7 @@ package com.hbmspace.dim.thatmo;
 import com.hbm.blocks.ModBlocks;
 import com.hbmspace.dim.SpaceDimensions;
 import com.hbmspace.dim.WorldProviderCelestial;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class WorldProviderThatmo extends WorldProviderCelestial {
@@ -36,7 +37,7 @@ public class WorldProviderThatmo extends WorldProviderCelestial {
     }
 
     @Override
-    public float getSunBrightness(float vanilla, Sky sky) {
-        return super.getSunBrightness(vanilla, sky) * 0.1F;
+    public float getSunBrightness(Level level, float vanilla, Sky sky) {
+        return super.getSunBrightness(level, vanilla, sky) * 0.1F;
     }
 }

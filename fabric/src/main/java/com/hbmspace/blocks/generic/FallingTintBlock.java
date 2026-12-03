@@ -30,16 +30,17 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 public class FallingTintBlock extends FallingBlock {
     public static final MapCodec<FallingTintBlock> CODEC = simpleCodec(FallingTintBlock::new);
+
+    @Override
+    protected MapCodec<? extends FallingTintBlock> codec() {
+        return CODEC;
+    }
+
     public static final IntegerProperty SHADE = IntegerProperty.create("shade", 0, 2);
 
     public FallingTintBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(SHADE, 0));
-    }
-
-    @Override
-    protected MapCodec<? extends FallingTintBlock> codec() {
-        return CODEC;
     }
 
     @Override

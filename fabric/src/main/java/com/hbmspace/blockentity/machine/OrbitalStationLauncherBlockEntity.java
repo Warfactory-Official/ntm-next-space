@@ -44,6 +44,7 @@ import com.hbmspace.blockentity.bomb.LaunchPadRocketBlockEntity.TankPlan;
 import com.hbmspace.blockentity.bomb.LaunchPadRocketBlockEntity;
 import com.hbmspace.blocks.StationBlockEntitiesSpace;
 import com.hbmspace.dim.CelestialBody;
+import com.hbmspace.dim.SolarSystemWorldSavedData;
 import com.hbmspace.dim.Target;
 import com.hbmspace.entity.missile.RideableRocketEntity.RocketState;
 import com.hbmspace.entity.missile.RideableRocketEntity;
@@ -267,7 +268,8 @@ public class OrbitalStationLauncherBlockEntity extends MachineBlockEntity
 
         Target from = CelestialBody.getTarget(level, worldPosition.getX(), worldPosition.getZ());
         Target to = VOTVdriveItem.getTarget(drive, level);
-        LaunchPadRocketBlockEntity.findTravelIssues(issues, rocket, from, to);
+        LaunchPadRocketBlockEntity.findTravelIssues(
+                issues, SolarSystemWorldSavedData.traits(level), rocket, from, to);
 
         return issues;
     }

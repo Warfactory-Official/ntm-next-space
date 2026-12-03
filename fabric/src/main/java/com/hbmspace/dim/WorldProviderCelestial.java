@@ -51,7 +51,6 @@ import com.hbmspace.dim.trait.CBT_War;
 import com.hbmspace.dim.trait.CBT_Water;
 import com.hbmspace.dim.trait.CBT_Weather;
 import com.hbmspace.handler.atmosphere.ChunkAtmosphereManager;
-import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -80,9 +79,14 @@ public class WorldProviderCelestial {
 
     public final ResourceKey<Level> dimension;
 
-    private WeakReference<Level> eclipseLevel = new WeakReference<>(null);
-    private long eclipseTime;
-    private double eclipseAmount;
+    public interface EclipseCache {
+
+        long hbmspace$eclipseTime();
+
+        double hbmspace$eclipseAmount();
+
+        void hbmspace$eclipse(long time, double amount);
+    }
 
     public WorldProviderCelestial(ResourceKey<Level> dimension) {
         this.dimension = dimension;
@@ -151,8 +155,8 @@ public class WorldProviderCelestial {
         return false;
     }
 
-    public boolean hasWeatherCycle() {
-        return CBT_Weather.supportsWeather(body());
+    public boolean hasWeatherCycle(Level level) {
+        return CBT_Weather.supportsWeather(SolarSystemWorldSavedData.traits(level), body());
     }
 
     public static int getCloudLayerCount(@Nullable CBT_Atmosphere atmosphere) {
@@ -210,7 +214,8 @@ public class WorldProviderCelestial {
     public double getEclipseAmount(Level level) {
         boolean cached = !level.isClientSide();
         long time = level.getGameTime();
-        if (cached && level == eclipseLevel.get() && time == eclipseTime) return eclipseAmount;
+        var cache = (EclipseCache) ((java.lang.Object) (level));
+        if (cached && time == cache.hbmspace$eclipseTime()) return cache.hbmspace$eclipseAmount();
 
         CelestialBody body = body();
         double sunSize = SolarSystem.calculateSunSize(body);
@@ -220,11 +225,7 @@ public class WorldProviderCelestial {
                 SolarSystem.calculateMetricsFromBody(level, 0, body, solarAngle);
         double amount = getEclipseFactor(metrics, sunSize, SolarSystem.MAX_APPARENT_SIZE_SURFACE);
 
-        if (cached) {
-            eclipseAmount = amount;
-            eclipseLevel = new WeakReference<>(level);
-            eclipseTime = time;
-        }
+        if (cached) cache.hbmspace$eclipse(time, amount);
         return amount;
     }
 
@@ -261,7 +262,8 @@ public class WorldProviderCelestial {
 
     public int getSkyColor(Level level, int vanilla, Sky sky) {
         CelestialBody body = body();
-        CBT_Atmosphere atmosphere = body.getTrait(CBT_Atmosphere.class);
+        CelestialBody.Traits traits = SolarSystemWorldSavedData.traits(level);
+        CBT_Atmosphere atmosphere = body.getTrait(traits, CBT_Atmosphere.class);
         if (atmosphere == null) return BLACK;
 
         float sun = getSunBrightnessFactor(level, sky.solarAngle());
@@ -295,7 +297,7 @@ public class WorldProviderCelestial {
             b += fb * percentage;
         }
 
-        float flash = warFlash(body) * 0.5F;
+        float flash = warFlash(traits, body) * 0.5F;
         r += flash;
         g += flash;
         b += flash;
@@ -332,7 +334,8 @@ public class WorldProviderCelestial {
     }
 
     public int getFogColor(Level level, Sky sky, double cameraY) {
-        CBT_Atmosphere atmosphere = body().getTrait(CBT_Atmosphere.class);
+        CBT_Atmosphere atmosphere =
+                body().getTrait(SolarSystemWorldSavedData.traits(level), CBT_Atmosphere.class);
         if (atmosphere == null) return BLACK;
 
         float sun =
@@ -431,7 +434,8 @@ public class WorldProviderCelestial {
     }
 
     public int getSunriseColor(Level level, int vanilla, Sky sky) {
-        CBT_Atmosphere atmosphere = body().getTrait(CBT_Atmosphere.class);
+        CBT_Atmosphere atmosphere =
+                body().getTrait(SolarSystemWorldSavedData.traits(level), CBT_Atmosphere.class);
         if (atmosphere == null || atmosphere.getPressure() < 0.05F || ARGB.alpha(vanilla) == 0)
             return 0;
 
@@ -503,17 +507,18 @@ public class WorldProviderCelestial {
         return Mth.clamp(vanilla, distanceFactor, 1F) * (1 - dust);
     }
 
-    public float getSunBrightness(float vanilla, Sky sky) {
+    public float getSunBrightness(Level level, float vanilla, Sky sky) {
         CelestialBody body = body();
-        if (body.getStar().hasTrait(CBT_Destroyed.class)) return 0;
+        CelestialBody.Traits traits = SolarSystemWorldSavedData.traits(level);
+        if (body.getStar().hasTrait(traits, CBT_Destroyed.class)) return 0;
 
-        CBT_Atmosphere atmosphere = body.getTrait(CBT_Atmosphere.class);
+        CBT_Atmosphere atmosphere = body.getTrait(traits, CBT_Atmosphere.class);
 
         float sunBrightness = vanilla;
         sunBrightness *= 1 - sky.eclipse() * 0.6;
         sunBrightness *= (1 - sky.dust());
 
-        float insideBrightness = warFlash(body);
+        float insideBrightness = warFlash(traits, body);
 
         if (atmosphere == null) return sunBrightness + insideBrightness;
 
@@ -525,8 +530,9 @@ public class WorldProviderCelestial {
                 + insideBrightness;
     }
 
-    public int getCloudColor(int vanilla) {
-        CBT_Atmosphere atmosphere = body().getTrait(CBT_Atmosphere.class);
+    public int getCloudColor(Level level, int vanilla) {
+        CBT_Atmosphere atmosphere =
+                body().getTrait(SolarSystemWorldSavedData.traits(level), CBT_Atmosphere.class);
         if (getCloudLayerCount(atmosphere) <= 0) return ARGB.color(0, vanilla);
 
         Vec3 tinted =
@@ -568,8 +574,8 @@ public class WorldProviderCelestial {
         return new Vec3(ARGB.redFloat(hex), ARGB.greenFloat(hex), ARGB.blueFloat(hex));
     }
 
-    public int getWeatherColor() {
-        CBT_Water water = body().getTrait(CBT_Water.class);
+    public int getWeatherColor(Level level) {
+        CBT_Water water = body().getTrait(SolarSystemWorldSavedData.traits(level), CBT_Water.class);
         if (water == null) return 0xFFFFFFFF;
 
         int sea = hex(water.fluid);
@@ -584,14 +590,15 @@ public class WorldProviderCelestial {
                 luminance + (b - luminance) * saturation);
     }
 
-    public int getSnowColor() {
-        CBT_Water water = body().getTrait(CBT_Water.class);
+    public int getSnowColor(Level level) {
+        CBT_Water water = body().getTrait(SolarSystemWorldSavedData.traits(level), CBT_Water.class);
         if (water == null || water.fluid == NTMFluids.WATER) return 0xFFFFFFFF;
-        return getWeatherColor();
+        return getWeatherColor(level);
     }
 
-    public float[] getSunColor() {
-        CBT_Atmosphere atmosphere = body().getTrait(CBT_Atmosphere.class);
+    public float[] getSunColor(Level level) {
+        CBT_Atmosphere atmosphere =
+                body().getTrait(SolarSystemWorldSavedData.traits(level), CBT_Atmosphere.class);
         float[] sunColor = {1.0F, 1.0F, 1.0F};
         if (atmosphere == null) return sunColor;
 
@@ -618,8 +625,8 @@ public class WorldProviderCelestial {
         return f2;
     }
 
-    private static float warFlash(CelestialBody body) {
-        CBT_War war = body.getTrait(CBT_War.class);
+    private static float warFlash(CelestialBody.Traits traits, CelestialBody body) {
+        CBT_War war = body.getTrait(traits, CBT_War.class);
         if (war == null) return 0;
 
         float flash = 0;

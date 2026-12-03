@@ -47,14 +47,14 @@ public class AlgaeFilmBlock extends HorizontalDirectionalBlock
         implements TickingEntityBlock, LookOverlayProvider, CapabilityBlock {
     public static final MapCodec<AlgaeFilmBlock> CODEC = simpleCodec(AlgaeFilmBlock::new);
 
+    @Override
+    protected MapCodec<? extends AlgaeFilmBlock> codec() {
+        return CODEC;
+    }
+
     public AlgaeFilmBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

@@ -20,17 +20,21 @@
 package com.hbmspace.blockentity.machine;
 
 import com.hbm.api.tile.HeatHandler;
+import com.hbm.api.tile.MachineReadout;
+import com.hbm.api.tile.Readout;
 import com.hbm.blockentity.MachineBlockEntity;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbmspace.blockentity.DysonEnergyHandler;
 import com.hbmspace.blocks.SkyBlockEntitiesSpace;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public class DysonConverterTUBlockEntity extends MachineBlockEntity
-        implements DysonEnergyHandler, HeatHandler {
+        implements DysonEnergyHandler, HeatHandler, MachineReadout {
 
     public int heatEnergy;
 
@@ -66,6 +70,11 @@ public class DysonConverterTUBlockEntity extends MachineBlockEntity
     public void setHeatStored(int remaining) {
         heatEnergy = remaining;
         setChanged();
+    }
+
+    @Override
+    public void appendReadout(Consumer<Component> lines) {
+        lines.accept(Readout.heat(Readout.heatUnits(heatEnergy)));
     }
 
     @Override

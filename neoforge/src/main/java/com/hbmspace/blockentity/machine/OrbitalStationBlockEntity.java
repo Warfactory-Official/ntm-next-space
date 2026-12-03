@@ -36,7 +36,8 @@ package com.hbmspace.blockentity.machine;
 
 import com.hbm.api.fluidmk2.FluidTankHandler;
 import com.hbm.blockentity.MachineBlockEntity;
-import com.hbm.blocks.multiblock.MultiblockCoreBlock;
+import com.hbm.capability.Binding;
+import com.hbm.capability.ForeignBridges;
 import com.hbm.inventory.fluid.NTMFluidProperties;
 import com.hbm.inventory.fluid.tank.FluidTankAccess;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
@@ -45,6 +46,7 @@ import com.hbmspace.blocks.StationBlockEntitiesSpace;
 import com.hbmspace.blocks.StationBlocksSpace;
 import com.hbmspace.dim.CelestialBody;
 import com.hbmspace.dim.SolarSystem;
+import com.hbmspace.dim.SolarSystemWorldSavedData;
 import com.hbmspace.dim.orbit.OrbitalStation.StationState;
 import com.hbmspace.dim.orbit.OrbitalStation;
 import com.hbmspace.entity.missile.RideableRocketEntity.RocketState;
@@ -65,6 +67,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -79,6 +82,18 @@ public class OrbitalStationBlockEntity extends MachineBlockEntity
     private static final long TANKS_UNIT = 1L << 3;
 
     private @Nullable OrbitalStation station;
+    private final Binding port =
+            new Binding() {
+                @Override
+                public void sever() {
+                    station.removePort(OrbitalStationBlockEntity.this);
+                }
+
+                @Override
+                public void rearm(BlockEntity be) {
+                    station.addPort(OrbitalStationBlockEntity.this);
+                }
+            };
     private @Nullable RideableRocketEntity docked;
 
     public final FluidTankNTM[] tanks = {new FluidTankNTM(FluidsSpace.hydrazine(), 16_000)};
@@ -121,8 +136,11 @@ public class OrbitalStationBlockEntity extends MachineBlockEntity
     @Override
     public void onGraphLoad(ServerLevel server) {
         if (!CelestialBody.inOrbit(server)) return;
-        station = OrbitalStation.getStationFromPosition(worldPosition.getX(), worldPosition.getZ());
+        station =
+                OrbitalStation.getStationFromPosition(
+                        server, worldPosition.getX(), worldPosition.getZ());
         station.addPort(this);
+        ForeignBridges.of(this).bind(port);
     }
 
     @Override
@@ -163,16 +181,7 @@ public class OrbitalStationBlockEntity extends MachineBlockEntity
         hbm$syncSet$OrbitalStationBlockEntity$hasDocked(docked != null);
         hbm$syncSet$OrbitalStationBlockEntity$hasRider(
                 hasDocked && docked.getFirstPassenger() != null);
-        var nextNeedsFuel = hasDocked && docked.isReusable();
-        if (needsFuel != nextNeedsFuel) {
-            hbm$syncSet$OrbitalStationBlockEntity$needsFuel(nextNeedsFuel);
-            var state = getBlockState();
-            ((MultiblockCoreBlock) state.getBlock())
-                    .invalidateCellCaps(
-                            (ServerLevel) level,
-                            worldPosition,
-                            MultiblockCoreBlock.coreFacing(state));
-        }
+        hbm$syncSet$OrbitalStationBlockEntity$needsFuel(hasDocked && docked.isReusable());
         hbm$syncSet$OrbitalStationBlockEntity$hasFuel(
                 needsFuel && hasSufficientFuel(docked.getTarget().inOrbit()));
 
@@ -200,14 +209,6 @@ public class OrbitalStationBlockEntity extends MachineBlockEntity
             rot -= 2.25F;
             if (rot < 0) rot = 0;
         }
-    }
-
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
-
-        if (level != null && !level.isClientSide() && station != null && !isCore())
-            station.removePort(this);
     }
 
     @Override
@@ -301,7 +302,14 @@ public class OrbitalStationBlockEntity extends MachineBlockEntity
         int isp = fuelTrait != null ? fuelTrait.getISP() : 300;
 
         return SolarSystem.getCostBetween(
-                station.orbiting, station.orbiting, mass, thrust, isp, false, true);
+                SolarSystemWorldSavedData.traits(level),
+                station.orbiting,
+                station.orbiting,
+                mass,
+                thrust,
+                isp,
+                false,
+                true);
     }
 
     public boolean hasStoredItems() {

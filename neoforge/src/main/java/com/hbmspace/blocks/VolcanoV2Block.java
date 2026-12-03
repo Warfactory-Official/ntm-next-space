@@ -34,13 +34,13 @@ import org.jspecify.annotations.Nullable;
 public class VolcanoV2Block extends Block implements TickingEntityBlock {
     public static final MapCodec<VolcanoV2Block> CODEC = simpleCodec(VolcanoV2Block::new);
 
-    public VolcanoV2Block(Properties properties) {
-        super(properties);
-    }
-
     @Override
     protected MapCodec<? extends VolcanoV2Block> codec() {
         return CODEC;
+    }
+
+    public VolcanoV2Block(Properties properties) {
+        super(properties);
     }
 
     @Override

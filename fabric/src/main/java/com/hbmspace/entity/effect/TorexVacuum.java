@@ -40,9 +40,7 @@ import com.hbm.client.TorexClientFX;
 import com.hbm.entity.effect.NukeTorexEntity.Cloudlet;
 import com.hbm.entity.effect.NukeTorexEntity;
 import com.hbmspace.dim.CelestialBody;
-import com.hbmspace.dim.SpaceDimensions;
 import com.hbmspace.dim.trait.CBT_Atmosphere;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
@@ -55,15 +53,14 @@ public final class TorexVacuum implements NukeTorexEntity.Simulation {
         return orbit || atmosphere == null || atmosphere.getPressure() < 0.01;
     }
 
-    public static boolean airless(ResourceKey<Level> dimension) {
+    public static boolean airless(Level level) {
         return airless(
-                dimension == SpaceDimensions.ORBIT,
-                CelestialBody.getBody(dimension).getTrait(CBT_Atmosphere.class));
+                CelestialBody.inOrbit(level), CelestialBody.getTrait(level, CBT_Atmosphere.class));
     }
 
     @Override
     public boolean claims(NukeTorexEntity torex) {
-        return airless(torex.level().dimension());
+        return airless(torex.level());
     }
 
     @Override

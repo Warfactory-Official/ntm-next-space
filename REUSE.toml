@@ -4828,6 +4828,7 @@ path = [
     "**/src/main/resources/data/hbmspace/recipe/glass_from_duna_sands.json",
     "**/src/main/resources/data/hbmspace/recipe/glass_from_eve_silt.json",
     "**/src/main/resources/data/hbmspace/recipe/glass_from_laythe_silt.json",
+    "**/src/main/resources/data/hbmspace/recipe/glowstone_dust_from_fragments.json",
     "**/src/main/resources/data/hbmspace/recipe/gold_ingot_from_ore_gold_dres.json",
     "**/src/main/resources/data/hbmspace/recipe/gold_ingot_from_ore_gold_duna.json",
     "**/src/main/resources/data/hbmspace/recipe/gold_ingot_from_ore_gold_eve.json",
@@ -4844,9 +4845,12 @@ path = [
     "**/src/main/resources/data/hbmspace/recipe/hydrotreater/hydro.cbenz.json",
     "**/src/main/resources/data/hbmspace/recipe/hydrotreater/hydro.ccl.json",
     "**/src/main/resources/data/hbmspace/recipe/hydrotreater/hydro.chloroethane.json",
+    "**/src/main/resources/data/hbmspace/recipe/ingot_arsenic_from_fragments.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_australium_greater_from_billets.json",
+    "**/src/main/resources/data/hbmspace/recipe/ingot_australium_greater_from_fragments.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_australium_greater_from_nugget_australium_greater.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_australium_lesser_from_billets.json",
+    "**/src/main/resources/data/hbmspace/recipe/ingot_australium_lesser_from_fragments.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_australium_lesser_from_nugget_australium_lesser.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_beryllium_from_ore_beryllium_dres.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_beryllium_from_ore_beryllium_duna.json",
@@ -4896,6 +4900,8 @@ path = [
     "**/src/main/resources/data/hbmspace/recipe/ingot_gaas_from_nugget_gaas.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_gallium_from_nugget_gallium.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_gallium_from_powder_gallium.json",
+    "**/src/main/resources/data/hbmspace/recipe/ingot_gh336_from_fragments.json",
+    "**/src/main/resources/data/hbmspace/recipe/ingot_hafnium_from_fragments.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_hafnium_from_nugget_hafnium.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_lanthanium_from_nugget_lanthanium.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_lanthanium_from_ore_lanthanium.json",
@@ -4938,6 +4944,8 @@ path = [
     "**/src/main/resources/data/hbmspace/recipe/ingot_niobium_from_ore_niobium_mun.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_niobium_from_ore_niobium_tekto.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_osmiridium_from_block_osmiridium.json",
+    "**/src/main/resources/data/hbmspace/recipe/ingot_pb209_from_fragments.json",
+    "**/src/main/resources/data/hbmspace/recipe/ingot_phosphorus_from_fragments.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_plutonium_from_ore_plutonium.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_plutonium_from_ore_plutonium_dres.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_plutonium_from_ore_plutonium_duna.json",
@@ -4949,6 +4957,7 @@ path = [
     "**/src/main/resources/data/hbmspace/recipe/ingot_plutonium_from_ore_plutonium_moho.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_plutonium_from_ore_plutonium_mun.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_plutonium_from_ore_plutonium_tekto.json",
+    "**/src/main/resources/data/hbmspace/recipe/ingot_pu239_from_fragments.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_red_copper_from_billets.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_rubber_from_powder_rubber.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_schrabidium_from_ore_schrabidium_dres.json",
@@ -4961,6 +4970,8 @@ path = [
     "**/src/main/resources/data/hbmspace/recipe/ingot_schrabidium_from_ore_schrabidium_moho.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_schrabidium_from_ore_schrabidium_mun.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_schrabidium_from_ore_schrabidium_tekto.json",
+    "**/src/main/resources/data/hbmspace/recipe/ingot_semtex_from_fragments.json",
+    "**/src/main/resources/data/hbmspace/recipe/ingot_solinium_from_fragments.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_th232_from_ore_thorium_dres.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_th232_from_ore_thorium_duna.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_th232_from_ore_thorium_eve.json",
@@ -4991,6 +5002,8 @@ path = [
     "**/src/main/resources/data/hbmspace/recipe/ingot_tungsten_from_ore_tungsten_moho.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_tungsten_from_ore_tungsten_mun.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_tungsten_from_ore_tungsten_tekto.json",
+    "**/src/main/resources/data/hbmspace/recipe/ingot_u233_from_fragments.json",
+    "**/src/main/resources/data/hbmspace/recipe/ingot_u235_from_fragments.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_uranium_from_ore_uranium_dres.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_uranium_from_ore_uranium_duna.json",
     "**/src/main/resources/data/hbmspace/recipe/ingot_uranium_from_ore_uranium_eve.json",
@@ -5139,6 +5152,7 @@ path = [
     "**/src/main/resources/data/hbmspace/recipe/outgasser/outgasser.polonium_dust.json",
     "**/src/main/resources/data/hbmspace/recipe/outgasser/outgasser.polonium_ingot.json",
     "**/src/main/resources/data/hbmspace/recipe/outgasser/outgasser.polonium_nugget.json",
+    "**/src/main/resources/data/hbmspace/recipe/oxy_plss.json",
     "**/src/main/resources/data/hbmspace/recipe/paper_from_vinyl_planks.json",
     "**/src/main/resources/data/hbmspace/recipe/pellet_rtg_berkelium.json",
     "**/src/main/resources/data/hbmspace/recipe/pellet_rtg_cf251.json",
@@ -5152,11 +5166,28 @@ path = [
     "**/src/main/resources/data/hbmspace/recipe/plasma_forge/plsm.weldstainless.json",
     "**/src/main/resources/data/hbmspace/recipe/plate_nickel_simple.json",
     "**/src/main/resources/data/hbmspace/recipe/plate_stainless_simple.json",
+    "**/src/main/resources/data/hbmspace/recipe/powder_au198_from_fragments.json",
+    "**/src/main/resources/data/hbmspace/recipe/powder_australium_from_fragments.json",
+    "**/src/main/resources/data/hbmspace/recipe/powder_bromine_from_fragments.json",
+    "**/src/main/resources/data/hbmspace/recipe/powder_cadmium_from_fragments.json",
     "**/src/main/resources/data/hbmspace/recipe/powder_cement_alite.json",
+    "**/src/main/resources/data/hbmspace/recipe/powder_co60_from_fragments.json",
     "**/src/main/resources/data/hbmspace/recipe/powder_desh_ready_from_coke.json",
+    "**/src/main/resources/data/hbmspace/recipe/powder_gallium_from_fragments.json",
     "**/src/main/resources/data/hbmspace/recipe/powder_gallium_from_powder_gallium_tiny.json",
     "**/src/main/resources/data/hbmspace/recipe/powder_gallium_tiny_from_powder_gallium.json",
+    "**/src/main/resources/data/hbmspace/recipe/powder_iodine_from_fragments.json",
+    "**/src/main/resources/data/hbmspace/recipe/powder_lapis_from_fragments.json",
+    "**/src/main/resources/data/hbmspace/recipe/powder_neptunium_from_fragments.json",
+    "**/src/main/resources/data/hbmspace/recipe/powder_nickel_from_fragments.json",
+    "**/src/main/resources/data/hbmspace/recipe/powder_plutonium_from_fragments.json",
+    "**/src/main/resources/data/hbmspace/recipe/powder_polymer_from_fragments.json",
+    "**/src/main/resources/data/hbmspace/recipe/powder_pvc_from_fragments.json",
+    "**/src/main/resources/data/hbmspace/recipe/powder_quartz_from_fragments.json",
+    "**/src/main/resources/data/hbmspace/recipe/powder_rubber_from_fragments.json",
+    "**/src/main/resources/data/hbmspace/recipe/powder_schrabidium_from_fragments.json",
     "**/src/main/resources/data/hbmspace/recipe/powder_wd2004.json",
+    "**/src/main/resources/data/hbmspace/recipe/powder_zinc_from_fragments.json",
     "**/src/main/resources/data/hbmspace/recipe/press/press.circuit_gaas.json",
     "**/src/main/resources/data/hbmspace/recipe/purex/purex.watzamf.json",
     "**/src/main/resources/data/hbmspace/recipe/purex/purex.watzamrg.json",
@@ -5717,6 +5748,21 @@ path = [
     "**/src/main/resources/data/hbmspace/worldgen/biome/tekto_tetrachloride_river.json",
     "**/src/main/resources/data/hbmspace/worldgen/biome/tekto_vinyl_desert.json",
     "**/src/main/resources/data/hbmspace/worldgen/biome/thatmo.json",
+    "**/src/main/resources/data/hbmspace/worldgen/carver/dres/caves.json",
+    "**/src/main/resources/data/hbmspace/worldgen/carver/duna/caves.json",
+    "**/src/main/resources/data/hbmspace/worldgen/carver/duna/caves_lowlands.json",
+    "**/src/main/resources/data/hbmspace/worldgen/carver/ike/caves.json",
+    "**/src/main/resources/data/hbmspace/worldgen/carver/laythe/caves.json",
+    "**/src/main/resources/data/hbmspace/worldgen/carver/laythe/ravine.json",
+    "**/src/main/resources/data/hbmspace/worldgen/carver/laythe/roots.json",
+    "**/src/main/resources/data/hbmspace/worldgen/carver/minmus/caves.json",
+    "**/src/main/resources/data/hbmspace/worldgen/carver/moho/caves.json",
+    "**/src/main/resources/data/hbmspace/worldgen/carver/moho/ravine.json",
+    "**/src/main/resources/data/hbmspace/worldgen/carver/mun/caves.json",
+    "**/src/main/resources/data/hbmspace/worldgen/carver/mun/ravine.json",
+    "**/src/main/resources/data/hbmspace/worldgen/carver/tekto/caves.json",
+    "**/src/main/resources/data/hbmspace/worldgen/carver/thatmo/caves.json",
+    "**/src/main/resources/data/hbmspace/worldgen/carver/thatmo/ravine.json",
     "**/src/main/resources/data/hbmspace/worldgen/configured_carver/dres/caves.json",
     "**/src/main/resources/data/hbmspace/worldgen/configured_carver/duna/caves.json",
     "**/src/main/resources/data/hbmspace/worldgen/configured_carver/duna/caves_lowlands.json",
@@ -5737,6 +5783,11 @@ path = [
     "**/src/main/resources/data/hbmspace/worldgen/configured_feature/sapling_pvc.json",
     "**/src/main/resources/data/hbmspace/worldgen/configured_feature/sapling_vinyl.json",
     "**/src/main/resources/data/hbmspace/worldgen/configured_feature/strawberry.json",
+    "**/src/main/resources/data/hbmspace/worldgen/feature/mint.json",
+    "**/src/main/resources/data/hbmspace/worldgen/feature/ore_zinc.json",
+    "**/src/main/resources/data/hbmspace/worldgen/feature/sapling_pvc.json",
+    "**/src/main/resources/data/hbmspace/worldgen/feature/sapling_vinyl.json",
+    "**/src/main/resources/data/hbmspace/worldgen/feature/strawberry.json",
     "**/src/main/resources/data/hbmspace/worldgen/noise/spires.json",
     "**/src/main/resources/data/hbmspace/worldgen/noise_settings/dres.json",
     "**/src/main/resources/data/hbmspace/worldgen/noise_settings/duna.json",
@@ -6263,6 +6314,7 @@ path = [
     "**/src/main/resources/data/hbmspace/worldgen/structure/null_spawn_moho.json",
     "**/src/main/resources/data/hbmspace/worldgen/structure/null_spawn_mun.json",
     "**/src/main/resources/data/hbmspace/worldgen/structure/null_spawn_tekto.json",
+    "**/src/main/resources/data/hbmspace/worldgen/structure/spaceship.json",
     "**/src/main/resources/data/hbmspace/worldgen/structure/tekto/tektonic_bubble.json",
     "**/src/main/resources/data/hbmspace/worldgen/structure/tekto/volcano.json",
     "**/src/main/resources/data/hbmspace/worldgen/structure/thatmo/crater_small.json",
@@ -6296,6 +6348,7 @@ path = [
     "**/src/main/resources/data/hbmspace/worldgen/structure_set/mun/crater_large.json",
     "**/src/main/resources/data/hbmspace/worldgen/structure_set/mun/crater_small.json",
     "**/src/main/resources/data/hbmspace/worldgen/structure_set/mun_structures.json",
+    "**/src/main/resources/data/hbmspace/worldgen/structure_set/spaceship.json",
     "**/src/main/resources/data/hbmspace/worldgen/structure_set/tekto/tektonic_bubble.json",
     "**/src/main/resources/data/hbmspace/worldgen/structure_set/tekto/volcano.json",
     "**/src/main/resources/data/hbmspace/worldgen/structure_set/tekto_structures.json",
@@ -6905,12 +6958,6 @@ SPDX-FileCopyrightText = [
 SPDX-License-Identifier = "LGPL-3.0-only"
 
 [[annotations]]
-path = ["gradlew", "gradlew.bat", "gradle/wrapper/gradle-wrapper.jar"]
-precedence = "override"
-SPDX-FileCopyrightText = "Gradle authors"
-SPDX-License-Identifier = "Apache-2.0"
-
-[[annotations]]
 path = [
     "**/src/main/resources/assets/hbmspace/textures/block/ore_australium.png",
     "**/src/main/resources/assets/hbmspace/textures/block/ore_lanthanium.png",
@@ -6924,5 +6971,28 @@ path = [
     "**/src/main/resources/assets/hbmspace/textures/item/raw_zinc.png",
 ]
 precedence = "override"
-SPDX-FileCopyrightText = "Mr. Morgan"
+SPDX-FileCopyrightText = [
+    "Mr. Morgan",
+]
 SPDX-License-Identifier = "LGPL-3.0-only"
+
+[[annotations]]
+path = [
+    "**/src/main/resources/assets/hbmspace/flywheel/torex/antimatter_tick.comp",
+    "**/src/main/resources/assets/hbmspace/flywheel/torex/vacuum_effects_tick.comp",
+    "**/src/main/resources/assets/hbmspace/flywheel/torex/vacuum_growth.glsl",
+    "**/src/main/resources/assets/hbmspace/flywheel/torex/vacuum_tick.comp",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+    "2026 movblock <admin@movblock.mov>",
+    "2025 George Paton",
+    "2022-2024 HbmMods (The Bobcat)",
+]
+SPDX-License-Identifier = "LGPL-3.0-only"
+
+[[annotations]]
+path = ["gradlew", "gradlew.bat", "gradle/wrapper/gradle-wrapper.jar"]
+precedence = "override"
+SPDX-FileCopyrightText = "Gradle authors"
+SPDX-License-Identifier = "Apache-2.0"

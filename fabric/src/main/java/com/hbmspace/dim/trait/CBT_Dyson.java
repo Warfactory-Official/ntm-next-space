@@ -35,6 +35,7 @@
 package com.hbmspace.dim.trait;
 
 import com.hbmspace.dim.CelestialBody;
+import com.hbmspace.dim.SolarSystemWorldSavedData;
 import io.netty.buffer.ByteBuf;
 import io.netty.handler.codec.DecoderException;
 import java.util.HashMap;
@@ -62,8 +63,9 @@ public class CBT_Dyson extends CelestialBodyTrait {
     }
 
     public static void launch(Level level, int id, int amount) {
+        SolarSystemWorldSavedData data = SolarSystemWorldSavedData.get(level);
         CelestialBody star = CelestialBody.getStar(level);
-        CBT_Dyson dyson = star.getTrait(CBT_Dyson.class);
+        CBT_Dyson dyson = star.getTrait(data, CBT_Dyson.class);
         if (dyson == null) dyson = new CBT_Dyson();
 
         Swarm swarm = dyson.swarms.get(id);
@@ -74,12 +76,12 @@ public class CBT_Dyson extends CelestialBodyTrait {
 
         swarm.members += amount;
 
-        star.modifyTraits(dyson);
+        star.modifyTraits(data, dyson);
     }
 
     public static int count(Level level, int id) {
         CelestialBody star = CelestialBody.getStar(level);
-        CBT_Dyson dyson = star.getTrait(CBT_Dyson.class);
+        CBT_Dyson dyson = star.getTrait(SolarSystemWorldSavedData.traits(level), CBT_Dyson.class);
         if (dyson == null) return 0;
 
         Swarm swarm = dyson.swarms.get(id);
@@ -90,7 +92,7 @@ public class CBT_Dyson extends CelestialBodyTrait {
 
     public static int consumers(Level level, int id) {
         CelestialBody star = CelestialBody.getStar(level);
-        CBT_Dyson dyson = star.getTrait(CBT_Dyson.class);
+        CBT_Dyson dyson = star.getTrait(SolarSystemWorldSavedData.traits(level), CBT_Dyson.class);
         if (dyson == null) return 0;
 
         Swarm swarm = dyson.swarms.get(id);

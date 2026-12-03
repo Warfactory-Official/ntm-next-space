@@ -42,6 +42,7 @@ import com.hbmspace.world.gen.layer.BiomeLayer;
 import com.hbmspace.world.gen.layer.BiomeLayers;
 import com.hbmspace.world.gen.layer.CelestialLayers;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class WorldProviderTekto extends WorldProviderCelestial {
@@ -64,8 +65,8 @@ public class WorldProviderTekto extends WorldProviderCelestial {
     }
 
     @Override
-    public float getSunBrightness(float vanilla, Sky sky) {
-        return super.getSunBrightness(vanilla, sky) * 0.7F;
+    public float getSunBrightness(Level level, float vanilla, Sky sky) {
+        return super.getSunBrightness(level, vanilla, sky) * 0.7F;
     }
 
     public static CelestialLayers.Stack layers(long seed) {

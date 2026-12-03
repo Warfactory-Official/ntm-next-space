@@ -81,7 +81,7 @@ public class XenonThrusterBlockEntity extends MachineBlockEntity
 
     public float thrustAmount;
 
-    private boolean attached;
+    private final PropulsionHandler.Attachment attachment = new PropulsionHandler.Attachment(this);
 
     public XenonThrusterBlockEntity(BlockPos pos, BlockState state) {
         super(StationBlockEntitiesSpace.XENON_THRUSTER.get(), pos, state, 0);
@@ -91,13 +91,13 @@ public class XenonThrusterBlockEntity extends MachineBlockEntity
     public void onGraphLoad(ServerLevel server) {
         if (!CelestialBody.inOrbit(server)) return;
         hbm$syncSet$XenonThrusterBlockEntity$isOn(false);
-        attached = attachPropulsion(attached);
+        attachment.decide();
     }
 
     @Override
     public void setBlockState(BlockState state) {
         super.setBlockState(state);
-        if (level instanceof ServerLevel) attached = attachPropulsion(attached);
+        if (level instanceof ServerLevel) attachment.decide();
     }
 
     @Override
@@ -117,12 +117,6 @@ public class XenonThrusterBlockEntity extends MachineBlockEntity
             thrustAmount -= 0.01D;
             if (thrustAmount < 0) thrustAmount = 0;
         }
-    }
-
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
-        attached = attachPropulsion(attached);
     }
 
     @Override

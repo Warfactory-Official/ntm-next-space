@@ -51,6 +51,7 @@ import com.hbmspace.blocks.RocketryBlocksSpace;
 import com.hbmspace.blocks.bomb.LaunchPadRocket;
 import com.hbmspace.dim.CelestialBody;
 import com.hbmspace.dim.SolarSystem;
+import com.hbmspace.dim.SolarSystemWorldSavedData;
 import com.hbmspace.dim.Target;
 import com.hbmspace.entity.missile.RideableRocketEntity;
 import com.hbmspace.handler.RocketStruct;
@@ -271,7 +272,12 @@ public class LaunchPadRocketBlockEntity extends MachineBlockEntity
         if (!to.isValid() && !core) return false;
         if (to.isValid() && core) return false;
 
-        return rocket.hasSufficientFuel(from.body(), to.body(), from.inOrbit(), to.inOrbit());
+        return rocket.hasSufficientFuel(
+                SolarSystemWorldSavedData.traits(level),
+                from.body(),
+                to.body(),
+                from.inOrbit(),
+                to.inOrbit());
     }
 
     public boolean canLaunch() {
@@ -392,13 +398,18 @@ public class LaunchPadRocketBlockEntity extends MachineBlockEntity
     }
 
     public static void findTravelIssues(
-            List<Component> issues, RocketStruct rocket, Target from, Target to) {
+            List<Component> issues,
+            CelestialBody.Traits traits,
+            RocketStruct rocket,
+            Target from,
+            Target to) {
         boolean core = rocket.capsule.item == MissilePartsSpace.RP_STATION_CORE_20.get();
         if (to.inOrbit() && !to.isValid() && !core)
             issues.add(issue("notLaunched", ChatFormatting.RED));
         if (to.inOrbit() && to.isValid() && core) issues.add(issue("launched", ChatFormatting.RED));
 
-        if (!rocket.hasSufficientFuel(from.body(), to.body(), from.inOrbit(), to.inOrbit())) {
+        if (!rocket.hasSufficientFuel(
+                traits, from.body(), to.body(), from.inOrbit(), to.inOrbit())) {
             issues.add(issue("unreachable", ChatFormatting.RED));
         }
     }
@@ -422,7 +433,7 @@ public class LaunchPadRocketBlockEntity extends MachineBlockEntity
 
         Target from = CelestialBody.getTarget(level, worldPosition.getX(), worldPosition.getZ());
         Target to = VOTVdriveItem.getTarget(drive, level);
-        findTravelIssues(issues, rocket, from, to);
+        findTravelIssues(issues, SolarSystemWorldSavedData.traits(level), rocket, from, to);
 
         return issues;
     }
