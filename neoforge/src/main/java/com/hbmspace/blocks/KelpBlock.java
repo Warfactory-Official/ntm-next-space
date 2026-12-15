@@ -19,7 +19,6 @@
 
 package com.hbmspace.blocks;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -39,13 +38,6 @@ import net.minecraft.world.level.material.Fluids;
 import org.jspecify.annotations.Nullable;
 
 public class KelpBlock extends Block implements LiquidBlockContainer {
-    public static final MapCodec<KelpBlock> CODEC = simpleCodec(KelpBlock::new);
-
-    @Override
-    protected MapCodec<? extends KelpBlock> codec() {
-        return CODEC;
-    }
-
     public KelpBlock(Properties properties) {
         super(properties);
     }

@@ -20,7 +20,6 @@
 package com.hbmspace.blocks.machine.storage;
 
 import com.hbm.blocks.DirectionalBlock;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
@@ -29,17 +28,9 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import org.jspecify.annotations.Nullable;
 
 public final class CapacitorComplexBlock extends DirectionalBlock {
-    private static final MapCodec<CapacitorComplexBlock> CODEC =
-            simpleCodec(CapacitorComplexBlock::new);
-
     public CapacitorComplexBlock(Properties props) {
         super(props);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.DOWN));
-    }
-
-    @Override
-    protected MapCodec<CapacitorComplexBlock> codec() {
-        return CODEC;
     }
 
     @Override

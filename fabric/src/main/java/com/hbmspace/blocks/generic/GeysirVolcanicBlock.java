@@ -22,7 +22,6 @@ package com.hbmspace.blocks.generic;
 import com.hbm.blocks.generic.GeysirBlock;
 import com.hbm.client.ClientEffects;
 import com.hbmspace.blockentity.deco.GeysirSpaceBlockEntity;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -31,13 +30,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 public class GeysirVolcanicBlock extends GeysirBlock {
-    public static final MapCodec<GeysirVolcanicBlock> CODEC = simpleCodec(GeysirVolcanicBlock::new);
-
-    @Override
-    protected MapCodec<? extends GeysirVolcanicBlock> codec() {
-        return CODEC;
-    }
-
     public GeysirVolcanicBlock(Properties props) {
         super(props);
     }
