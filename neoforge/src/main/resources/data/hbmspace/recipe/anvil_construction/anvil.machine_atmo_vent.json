@@ -11,13 +11,13 @@
     },
     {
       "count": 4,
-      "ingredient": "hbm:concrete_smooth"
+      "ingredient": "#c:concretes"
     },
     {
       "ingredient": "hbm:turbine_titanium"
     }
   ],
-  "order": 22018,
+  "order": 22530,
   "output_items": [
     "hbmspace:machine_atmo_vent"
   ],

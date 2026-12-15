@@ -21,8 +21,10 @@ package com.hbmspace.items;
 
 import com.hbm.items.CreativeContents.Tab;
 import com.hbm.items.CreativeContents;
+import com.hbm.items.ModItems;
 import com.hbm.items.special.SatelliteItem;
 import com.hbm.registration.Reg;
+import com.hbm.registration.RegistryHandle;
 import com.hbm.saveddata.satellites.SatelliteType;
 import com.hbm.util.RegistryUtil;
 import com.hbmspace.HbmSpace;
@@ -55,14 +57,48 @@ public final class SkyItemsSpace {
         SatellitesSpace.satellite(DYSON_RELAY, 1.0F, 0.9F, 0.8F, SAT_DYSON_RELAY);
         SatelliteItems.description(DYSON_RELAY, "dyson_relay");
 
+        satelliteOrder(
+                true,
+                ModItems.SATELLITE_SCIENCE_ASSEMBLER,
+                ModItems.SATELLITE_SCIENCE_SENSOR,
+                ModItems.SATELLITE_ASAT,
+                ModItems.SATELLITE_ASAT_AMMO);
+        satelliteOrder(
+                false,
+                ModItems.SATELLITE_SPY,
+                ModItems.SATELLITE_SCANNER,
+                ModItems.SATELLITE_RADAR,
+                ModItems.SATELLITE_DEATH_RAY,
+                ModItems.SATELLITE_RELAY,
+                ModItems.SATELLITE_XENIUM_RESONATOR,
+                ModItems.SATELLITE_MINER_ASTRO,
+                ModItems.SATELLITE_MINER_LUNAR,
+                ModItems.SAT_GERALD,
+                ModItems.SATELLITE_PRECISION_LASER,
+                ModItems.SATELLITE_DETECTOR,
+                ModItems.SATELLITE_RAY_SCAN,
+                ModItems.SATELLITE_SCIENCE);
         CreativeContents.insertAfter(
-                Tab.MISSILES,
-                RegistryUtil.id("sat_chip"),
-                () -> new ItemStack(SAT_DYSON_RELAY.get()));
+                Tab.MISSILES, ModItems.SAT_CHIP.id(), () -> new ItemStack(SAT_DYSON_RELAY.get()));
         CreativeContents.insertAfter(
                 Tab.PARTS,
                 RegistryUtil.id("crystal_charred"),
                 () -> new ItemStack(SWARM_MEMBER.get()));
+    }
+
+    @SafeVarargs
+    private static void satelliteOrder(
+            boolean beforeChip, RegistryHandle<? extends Item>... items) {
+        for (var item : items) {
+            CreativeContents.remove(Tab.MISSILES, item.id());
+            if (beforeChip) {
+                CreativeContents.insertBefore(
+                        Tab.MISSILES, ModItems.SAT_CHIP.id(), () -> new ItemStack(item.get()));
+            } else {
+                CreativeContents.insertAfter(
+                        Tab.MISSILES, ModItems.SAT_CHIP.id(), () -> new ItemStack(item.get()));
+            }
+        }
     }
 
     private SkyItemsSpace() {}

@@ -19,32 +19,29 @@
 
 package com.hbmspace.blocks;
 
-import com.hbm.blocks.machine.storage.CapacitorBlock;
 import com.hbm.items.CreativeContents.Tab;
 import com.hbm.items.CreativeContents;
 import com.hbm.registration.Reg;
 import com.hbm.util.RegistryUtil;
 import com.hbmspace.HbmSpace;
-import com.hbmspace.items.block.CapacitorComplexItem;
+import com.hbmspace.blocks.machine.storage.CapacitorComplexBlock;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 public final class CapacitorBlocksSpace {
-
-    public static final long COMPLEX_POWER = 100_000_000_000_000_000L;
-
-    public static final Reg.Handle<CapacitorBlock> CAPACITOR_COMPLEX =
+    public static final Reg.Handle<CapacitorComplexBlock> CAPACITOR_COMPLEX =
             HbmSpace.REG.blockItem(
                     "capacitor_complex",
-                    props -> new CapacitorBlock(COMPLEX_POWER, props),
+                    CapacitorComplexBlock::new,
                     () ->
                             BlockBehaviour.Properties.of()
                                     .mapColor(MapColor.METAL)
                                     .strength(5.0F, 6.0F)
                                     .requiresCorrectToolForDrops()
                                     .noOcclusion(),
-                    CapacitorComplexItem::new);
+                    BlockItem::new);
 
     static {
         CreativeContents.insertAfter(

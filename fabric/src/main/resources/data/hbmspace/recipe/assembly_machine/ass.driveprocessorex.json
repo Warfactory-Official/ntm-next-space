@@ -28,7 +28,7 @@
     }
   ],
   "name": "ass.driveprocessorEx",
-  "order": 110359,
+  "order": 113431,
   "output_items": [
     "hbmspace:machine_drive_processor"
   ],

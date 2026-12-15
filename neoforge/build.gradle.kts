@@ -191,7 +191,7 @@ val c2meSerializer = nestedModClasses(
 dependencies {
     compileOnly("com.hbm:ntm-next-neoforge:$ntmVersion")
     compileOnly(property("dependency_neoforge_appliedenergistics2") as String) { isTransitive = false }
-    compileOnly(property("dependency_neoforge_cc_tweaked_api") as String)
+    compileOnly(property("dependency_neoforge_cc_tweaked") as String) { isTransitive = false }
     compileOnly(property("dependency_neoforge_alexscaves") as String) { isTransitive = false }
     compileOnly(property("dependency_neoforge_codxlib") as String) { isTransitive = false }
     compileOnly(property("dependency_worldedit") as String) { isTransitive = false }
@@ -230,6 +230,7 @@ dependencies {
     compileOnly(c2meSerializer)
 
     compileOnly(property("dependency_neoforge_jei_common_api") as String)
+    findProperty("dependency_neoforge_mezz_config")?.let { runtimeOnly(it as String) }
 
     compileOnly("me.shedaniel:RoughlyEnoughItems-api:${property("rei_version")}")
     compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin:${property("rei_version")}")
@@ -240,7 +241,7 @@ dependencies {
     compileOnly(property("dependency_neoforge_the_one_probe") as String)
 
     compileOnly("curse.maven:neocontinuity-1377279:8896544")
-    compileOnly("maven.modrinth:fusion-connected-textures:1.3.16-neoforge-mc26.2")
+    compileOnly("maven.modrinth:fusion-connected-textures:1.3.17-neoforge-mc26.2")
     compileOnly("maven.modrinth:ctmlib:26.2.0.3")
 }
 

@@ -30,7 +30,7 @@
     }
   ],
   "name": "ass.airscrubberEx",
-  "order": 110347,
+  "order": 113419,
   "output_items": [
     "hbmspace:air_scrubber"
   ],

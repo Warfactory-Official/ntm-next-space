@@ -309,7 +309,7 @@ public class LaunchPadRocket extends MultiblockCoreBlock
     @Override
     protected void removedAt(
             BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        if (isCellState(state)) foldedCellRemoved(level, pos, movedByPiston);
+        if (isCellState(state)) foldedCellRemoved(level, pos, state, movedByPiston);
         else super.removedAt(state, level, pos, movedByPiston);
     }
 

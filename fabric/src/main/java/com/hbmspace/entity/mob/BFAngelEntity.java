@@ -241,7 +241,9 @@ public class BFAngelEntity extends Mob implements Enemy, SuffocationImmune {
     }
 
     private void setCourse(LivingEntity target) {
-        Vec3 vec = new Vec3(getX() - target.getX(), 0D, getZ() - target.getZ());
+        double dx = getX() - target.getX(), dz = getZ() - target.getZ();
+        if (dx == 0D && dz == 0D) dx = 1D;
+        Vec3 vec = new Vec3(dx, 0D, dz);
         if (this.random.nextInt(3) > 0)
             vec = vec.yRot((float) Math.PI * 2F * this.random.nextFloat());
 

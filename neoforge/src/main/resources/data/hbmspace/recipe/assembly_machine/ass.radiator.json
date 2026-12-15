@@ -19,7 +19,7 @@
       "ingredient": "hbm:thermo_element"
     }
   ],
-  "order": 110341,
+  "order": 113413,
   "output_items": [
     "hbmspace:machine_radiator"
   ],

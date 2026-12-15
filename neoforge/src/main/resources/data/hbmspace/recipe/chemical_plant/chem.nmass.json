@@ -19,7 +19,7 @@
       "ingredient": "hbm:ingot_euphemium"
     }
   ],
-  "order": 22028,
+  "order": 24076,
   "output_fluids": [
     {
       "type": "hbmspace:nmass",

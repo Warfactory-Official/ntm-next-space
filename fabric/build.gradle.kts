@@ -191,7 +191,7 @@ val c2meSerializer = nestedModClasses(
 
 dependencies {
     compileOnly("com.hbm:ntm-next-fabric:$ntmVersion")
-    compileOnly(property("dependency_fabric_cc_tweaked_api") as String)
+    compileOnly(property("dependency_fabric_cc_tweaked") as String) { isTransitive = false }
     compileOnly(property("dependency_fabric_alexscaves") as String) { isTransitive = false }
     compileOnly(property("dependency_fabric_codxlib") as String) { isTransitive = false }
     compileOnly(property("dependency_worldedit") as String) { isTransitive = false }
@@ -237,6 +237,7 @@ dependencies {
     compileOnly(c2meSerializer)
 
     compileOnly(property("dependency_fabric_jei_common_api") as String)
+    findProperty("dependency_fabric_mezz_config")?.let { runtimeOnly(it as String) }
 
     compileOnly("me.shedaniel:RoughlyEnoughItems-api:${property("rei_version")}")
     compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin:${property("rei_version")}")
@@ -245,7 +246,7 @@ dependencies {
     compileOnly(property("dependency_fabric_wthit_api") as String)
 
     compileOnly("maven.modrinth:continuity:3.0.1+26.2")
-    compileOnly("maven.modrinth:fusion-connected-textures:1.3.16-fabric-mc26.2")
+    compileOnly("maven.modrinth:fusion-connected-textures:1.3.17-fabric-mc26.2")
 
     compileOnly("teamreborn:energy:5.0.0")
 }

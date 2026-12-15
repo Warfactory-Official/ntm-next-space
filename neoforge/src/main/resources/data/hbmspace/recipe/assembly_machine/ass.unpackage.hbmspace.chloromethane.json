@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 164880,
+  "order": 167952,
   "output_fluids": [
     {
       "type": "hbmspace:chloromethane",

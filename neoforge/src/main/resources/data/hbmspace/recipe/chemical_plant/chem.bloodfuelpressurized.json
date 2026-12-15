@@ -30,7 +30,7 @@
     }
   ],
   "name": "chem.bloodfuelPressurized",
-  "order": 22024,
+  "order": 24072,
   "output_fluids": [
     {
       "type": "hbmspace:bloodgas",

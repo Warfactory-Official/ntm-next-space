@@ -33,7 +33,7 @@
     }
   ],
   "name": "ass.orbitalstationportEx",
-  "order": 110366,
+  "order": 113438,
   "output_items": [
     "hbmspace:orbital_station_port"
   ],

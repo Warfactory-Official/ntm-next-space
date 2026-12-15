@@ -28,7 +28,7 @@
       "ingredient": "#c:ingots/niobium"
     }
   ],
-  "order": 110350,
+  "order": 113422,
   "output_items": [
     "hbmspace:machine_cryo_distill"
   ],

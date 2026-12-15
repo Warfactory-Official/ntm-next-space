@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 164900,
+  "order": 167972,
   "output_fluids": [
     {
       "type": "hbmspace:ngas",

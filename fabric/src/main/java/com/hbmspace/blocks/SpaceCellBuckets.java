@@ -45,7 +45,6 @@ public final class SpaceCellBuckets {
                         CellBuckets.Plain.of(10F, 12F, MapColor.COLOR_LIGHT_GRAY),
                         CellBuckets.Plain.of(10F, 12F, MapColor.PODZOL),
                         CellBuckets.Plain.of(10F, 12F, MapColor.TERRACOTTA_MAGENTA),
-                        CellBuckets.Plain.of(10F, 12F, MapColor.TERRACOTTA_CYAN),
                         CellBuckets.Plain.of(10F, 12F, MapColor.TERRACOTTA_BLUE))) {
             ModBlocks.addonPlainCell(HbmSpace.REG, key.name(), key);
         }

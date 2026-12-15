@@ -32,7 +32,7 @@
       "ingredient": "#c:ingots/asbestos"
     }
   ],
-  "order": 22018,
+  "order": 24066,
   "output_fluids": [
     {
       "type": "hbmspace:uranium_bromide",

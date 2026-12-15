@@ -29,7 +29,7 @@
     }
   ],
   "name": "chem.hydrazinePressurized",
-  "order": 22021,
+  "order": 24069,
   "output_fluids": [
     {
       "type": "hbmspace:hydrazine",

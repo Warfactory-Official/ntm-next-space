@@ -27,7 +27,6 @@ import com.hbm.util.RegistryUtil;
 import com.hbmspace.HbmSpace;
 import com.hbmspace.blocks.machine.GasDockBlock;
 import com.hbmspace.blocks.machine.HTR3Block;
-import com.hbmspace.blocks.machine.HTRF4Block;
 import com.hbmspace.blocks.machine.HTRFNeoBlock;
 import com.hbmspace.blocks.machine.OrbitalStationBlock;
 import com.hbmspace.blocks.machine.OrbitalStationComputerBlock;
@@ -106,9 +105,6 @@ public final class StationBlocksSpace {
                     () -> iron(5.0F, 60.0F),
                     (block, props) -> new DescBlockItem(block, props, 1));
 
-    public static final Reg.Handle<HTRF4Block> MACHINE_HTRF4 =
-            HbmSpace.REG.blockItem("machine_htrf4", HTRF4Block::new, () -> iron(5.0F, 60.0F));
-
     public static final Reg.Handle<HTRFNeoBlock> MACHINE_HTRF4NEO =
             HbmSpace.REG.blockItem(
                     "machine_htrf4neo",
@@ -137,7 +133,7 @@ public final class StationBlocksSpace {
 
     static {
         for (Reg.Handle<? extends Block> thruster :
-                List.of(MACHINE_HTR3, MACHINE_HTRF4, MACHINE_HTRF4NEO, MACHINE_XENON_THRUSTER)) {
+                List.of(MACHINE_HTR3, MACHINE_HTRF4NEO, MACHINE_XENON_THRUSTER)) {
             CreativeContents.insertAfter(
                     Tab.MACHINES,
                     RegistryUtil.id("machine_lpw2"),

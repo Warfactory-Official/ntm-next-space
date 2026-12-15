@@ -22,10 +22,6 @@ package com.hbmspace.particle;
 import com.hbm.particle.RocketFlameColor;
 
 public final class RocketFlamesSpace {
-    public static final RocketFlameColor BALEFIRE =
-            new RocketFlameColor(0F, 1F, 0F, false, false, false, 240);
-    public static final RocketFlameColor FUSION =
-            new RocketFlameColor(1F, 1F, 1F, false, false, true, 240);
     public static final RocketFlameColor MUD =
             new RocketFlameColor(1F, 1F, 0F, false, false, false, 20);
     public static final RocketFlameColor SCHRABIDIUM =

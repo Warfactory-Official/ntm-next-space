@@ -69,7 +69,6 @@ public final class MagmaVisual extends AbstractBoundedBlockEntityVisual<MagmaBlo
     private final AABB extent;
     private float lastRotation = Float.NaN;
     private float lastLavaHeight = Float.NaN;
-    private boolean initialized;
 
     public MagmaVisual(
             VisualizationContext context,
@@ -91,15 +90,13 @@ public final class MagmaVisual extends AbstractBoundedBlockEntityVisual<MagmaBlo
                 instancerProvider()
                         .instancer(InstanceTypes.TRANSFORMED, bladesMesh.model())
                         .createInstance();
-        drillHead.setVisible(false);
-        blades.setVisible(false);
         for (int i = 0; i < lava.length; i++) {
             lava[i] =
                     instancerProvider()
                             .instancer(AffineUvTransformedInstance.TYPE, LAVA.model())
                             .createInstance();
-            lava[i].setVisible(false);
         }
+        animate(partialTick);
     }
 
     public static MeshPart meshOf(HFRWavefrontObject mesh, String group, Identifier texture) {
@@ -116,14 +113,8 @@ public final class MagmaVisual extends AbstractBoundedBlockEntityVisual<MagmaBlo
     }
 
     @Override
-    public boolean doDistanceLimitThisFrame(Context context) {
-        return initialized && super.doDistanceLimitThisFrame(context);
-    }
-
-    @Override
     public void frame(Context context) {
         animate(context.partialTick());
-        initialized = true;
     }
 
     private void animate(float partialTick) {
@@ -192,7 +183,6 @@ public final class MagmaVisual extends AbstractBoundedBlockEntityVisual<MagmaBlo
     private void place(TransformedInstance instance, Matrix4f partPose) {
         pose.translation(visualPos.getX(), visualPos.getY(), visualPos.getZ()).mul(partPose);
         instance.setTransform(pose).light(0).setChanged();
-        instance.setVisible(true);
     }
 
     @Override

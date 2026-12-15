@@ -33,7 +33,7 @@
     }
   ],
   "name": "ass.orbitalstationcomputerEx",
-  "order": 110373,
+  "order": 113445,
   "output_items": [
     "hbmspace:orbital_station_computer"
   ],

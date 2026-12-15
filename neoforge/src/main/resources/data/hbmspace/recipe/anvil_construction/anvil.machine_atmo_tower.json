@@ -11,13 +11,13 @@
     },
     {
       "count": 4,
-      "ingredient": "hbm:concrete_smooth"
+      "ingredient": "#c:concretes"
     },
     {
       "ingredient": "hbm:heater_heatex"
     }
   ],
-  "order": 22017,
+  "order": 22529,
   "output_items": [
     "hbmspace:machine_atmo_tower"
   ],

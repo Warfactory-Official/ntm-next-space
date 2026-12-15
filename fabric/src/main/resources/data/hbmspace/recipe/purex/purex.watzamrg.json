@@ -19,7 +19,7 @@
     }
   ],
   "name_wrapper": "purex.recycle",
-  "order": 14339,
+  "order": 12547,
   "output_fluids": [
     {
       "type": "hbm:watz_mud",

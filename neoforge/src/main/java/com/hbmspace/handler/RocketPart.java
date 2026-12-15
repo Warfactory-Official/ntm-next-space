@@ -246,9 +246,7 @@ public final class RocketPart {
         payload(parts, SatelliteType.PRECISION_LASER, 42_000);
         payload(parts, SatelliteType.DETECTOR, 24_000);
         payload(parts, SatelliteType.RAY_SCAN, 34_000);
-        payload(parts, SatelliteType.SCIENCE, 16_000);
-        payload(parts, ModItems.SATELLITE_SCIENCE_ASSEMBLER.get(), 16_000);
-        payload(parts, ModItems.SATELLITE_SCIENCE_SENSOR.get(), 16_000);
+        payload(parts, SatelliteType.SCIENCE, 28_000);
         payload(parts, WarItemsSpace.WAR, 128_000);
         payload(parts, SkyItemsSpace.DYSON_RELAY, 32_000);
 

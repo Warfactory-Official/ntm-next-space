@@ -21,7 +21,7 @@
       "ingredient": "#c:ingots/saturnite"
     }
   ],
-  "order": 110400,
+  "order": 113472,
   "output_items": [
     "hbmspace:mp_thruster_20_hydrogen_dual"
   ],

@@ -33,7 +33,6 @@ import com.hbmspace.blocks.IndustryBlockEntitiesSpace;
 import com.hbmspace.handler.atmosphere.AtmosphereText;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -111,9 +110,6 @@ public class AlkylationBlock extends MultiblockCoreBlock
                 .powerIn()
                 .fluidIn()
                 .fluidOut()
-                .fe()
-                .faces(AlkylationBlockEntity.class, (be, side) -> side != Direction.DOWN)
-                .fluidFaces(
-                        AlkylationBlockEntity.class, (be, face) -> face.side() != Direction.DOWN);
+                .fe();
     }
 }

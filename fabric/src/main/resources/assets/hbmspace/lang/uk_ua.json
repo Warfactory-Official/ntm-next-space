@@ -262,7 +262,6 @@
   "block.hbmspace.ore_uranium_moho": "Уранова руда",
   "block.hbmspace.ore_uranium_mun": "Уранова руда",
   "block.hbmspace.ore_uranium_tekto": "Уранова руда",
-  "desc.hbmspace.capacitor_complex": "Вхід: Згори\nВихід: знизу, через конденсаторну шину",
   "desc.hbmspace.dish_control.line1": "Дозволює дистанційно керувати радіотелескопом StarDar.",
   "desc.hbmspace.dish_control.line2": "Щоб почати зв'язок - натисніть шифт + пкм дистанційним датчиком реактора по StarDar.",
   "desc.hbmspace.dish_control.line3": "Потім зробіть теж саме, але вже по консолі, щоб завершити зв'язок.",

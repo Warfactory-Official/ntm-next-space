@@ -30,7 +30,7 @@
       "ingredient": "hbm:ingot_uranium_fuel"
     }
   ],
-  "order": 110392,
+  "order": 113464,
   "output_items": [
     "hbm:mp_thruster_15_balefire_large"
   ],

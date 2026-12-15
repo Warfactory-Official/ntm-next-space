@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 164876,
+  "order": 167948,
   "output_fluids": [
     {
       "type": "hbmspace:lithydro",

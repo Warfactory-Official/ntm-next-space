@@ -44,7 +44,6 @@ import com.hbm.client.ClientEffects;
 import com.hbm.particle.RocketFlameColor;
 import com.hbmspace.blockentity.machine.GasDockBlockEntity;
 import com.hbmspace.blockentity.machine.HTR3BlockEntity;
-import com.hbmspace.blockentity.machine.HTRF4BlockEntity;
 import com.hbmspace.blockentity.machine.HTRNeoBlockEntity;
 import com.hbmspace.blockentity.machine.LPW2SpaceBlockEntity;
 import com.hbmspace.blockentity.machine.TransporterRocketBlockEntity;
@@ -78,18 +77,6 @@ public final class StationEngineEffects {
                                 be.getBlockPos(),
                                 be.getBlockState(),
                                 7,
-                                be.contrailType());
-                };
-        HTRF4BlockEntity.CLIENT_EFFECTS =
-                be -> {
-                    boolean burning = be.isOn && be.soundtime > 18;
-                    be.audioLoop(burning, 1F);
-                    if (burning)
-                        contrail(
-                                be.getLevel(),
-                                be.getBlockPos(),
-                                be.getBlockState(),
-                                12,
                                 be.contrailType());
                 };
         HTRNeoBlockEntity.CLIENT_EFFECTS = be -> be.audioLoop(be.isOn && be.soundtime > 28, 1F);

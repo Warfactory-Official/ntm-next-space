@@ -25,7 +25,7 @@
     }
   ],
   "name": "chem.synleatherPressurized",
-  "order": 22044,
+  "order": 24092,
   "output_items": [
     "minecraft:leather"
   ],

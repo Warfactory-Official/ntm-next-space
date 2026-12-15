@@ -20,7 +20,7 @@
       "ingredient": "hbm:pole_satellite_receiver"
     }
   ],
-  "order": 15105,
+  "order": 15617,
   "output_items": [
     "hbmspace:dish_control"
   ],

@@ -1,0 +1,33 @@
+{
+  "content": {
+    "en_us": "Brine is obtained on the moons: Mun, Minmus, and Ike. used mostly in the production of [[nickel|Nickel]]. Obtained via fluid extraction with a [[derrick|hbm:machine/derrick]].",
+    "ru_ru": "Рудный рассол добывается на: Луна, Минмус и Айк. В основном используется в производстве [[никеля|Nickel]]. Получается путем извлечения жидкости с помощью [[нефтяной вышки|hbm:machine/derrick]].",
+    "zh_cn": "卤水可在Mun，Minmus和Ike上获得，主要用于生产[[镍|Nickel]]。通过[钻油塔|Derrick]]开采卤水沉积物获得。"
+  },
+  "icon": {
+    "components": {
+      "hbm:fluid_content": {
+        "type": "hbmspace:brine",
+        "amount": 0
+      },
+      "minecraft:custom_model_data": {
+        "colors": [
+          -3037378
+        ]
+      }
+    },
+    "id": "hbm:fluid_icon"
+  },
+  "name": "Brine",
+  "title": {
+    "en_us": "Brine",
+    "ru_ru": "Рудный рассол",
+    "zh_cn": "卤水"
+  },
+  "trigger": {
+    "items": "hbm:fluid_icon",
+    "predicates": {
+      "hbm:fluid_content": "hbmspace:brine"
+    }
+  }
+}

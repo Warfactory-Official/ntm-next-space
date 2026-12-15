@@ -20,7 +20,7 @@
     }
   ],
   "name": "chem.nitricacidaltPressurized",
-  "order": 22041,
+  "order": 24089,
   "output_fluids": [
     {
       "type": "hbm:nitric_acid",

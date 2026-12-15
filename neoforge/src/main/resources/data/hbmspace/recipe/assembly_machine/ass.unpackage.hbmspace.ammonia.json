@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 165380,
+  "order": 168452,
   "output_fluids": [
     {
       "type": "hbmspace:ammonia",

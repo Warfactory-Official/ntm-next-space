@@ -18,7 +18,7 @@
       "ingredient": "hbm:circuit_advanced"
     }
   ],
-  "order": 110360,
+  "order": 113432,
   "output_items": [
     "hbmspace:machine_vacuum_circuit"
   ],

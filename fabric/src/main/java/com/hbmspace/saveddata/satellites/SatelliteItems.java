@@ -41,12 +41,9 @@ package com.hbmspace.saveddata.satellites;
 import com.hbm.client.ClientPlayerAccess;
 import com.hbm.client.ModifierKeys;
 import com.hbm.inventory.container.HeldItemMenu;
-import com.hbm.items.ModItems;
 import com.hbm.items.SatelliteFrequencyProvider;
-import com.hbm.saveddata.SatelliteSavedData;
 import com.hbm.saveddata.satellites.SatelliteDeployment;
 import com.hbm.saveddata.satellites.SatelliteType;
-import com.hbm.saveddata.satellites.ScienceSatellite;
 import com.hbm.util.TooltipStyle;
 import com.hbmspace.dim.CelestialBody;
 import com.hbmspace.handler.RocketPart;
@@ -158,22 +155,15 @@ public final class SatelliteItems {
             Level level,
             Player player,
             InteractionHand hand) {
-        boolean module =
-                stack.is(ModItems.SATELLITE_SCIENCE_SENSOR.get())
-                        || stack.is(ModItems.SATELLITE_SCIENCE_ASSEMBLER.get());
-        if (!SatellitesSpace.isSpace(type) && type != SatelliteType.SCIENCE && !module)
-            return InteractionResult.PASS;
+        if (!SatellitesSpace.isSpace(type)) return InteractionResult.PASS;
 
         if (player.isShiftKeyDown()) {
-            if (type == SatelliteType.SCIENCE || module) return InteractionResult.PASS;
             HeldItemMenu.open(
                     player, hand, RocketryMenusSpace.SATELLITE_SETTINGS, Component.empty());
             return InteractionResult.SUCCESS;
         }
 
-        if (!(module ? RocketPart.of(stack.getItem()).mass <= HAND_LAUNCH_MASS : byHand(type))
-                || !CelestialBody.inOrbit(level)) return InteractionResult.PASS;
-        if (module && level.isClientSide()) return InteractionResult.PASS;
+        if (!byHand(type) || !CelestialBody.inOrbit(level)) return InteractionResult.PASS;
 
         if (level instanceof ServerLevel server) {
             ServerLevel target =
@@ -182,16 +172,6 @@ public final class SatelliteItems {
                             .getLevel(server.getServer());
             if (target == null) return InteractionResult.PASS;
             int frequency = SatelliteFrequencyProvider.frequency(stack);
-            if (module
-                    && !(SatelliteSavedData.at(
-                                            target,
-                                            player.getBlockX(),
-                                            player.getBlockZ(),
-                                            frequency)
-                                    .getSatFromFreq(frequency)
-                            instanceof ScienceSatellite)) {
-                return InteractionResult.PASS;
-            }
             SatelliteDeployment.launch(
                     target, stack, frequency, player.getX(), player.getY(), player.getZ());
             player.sendSystemMessage(Component.translatable("chat.hbmspace.satellite.launched"));

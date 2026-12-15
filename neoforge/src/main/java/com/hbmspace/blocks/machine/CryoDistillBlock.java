@@ -108,9 +108,6 @@ public class CryoDistillBlock extends MultiblockCoreBlock
                 .powerIn()
                 .fluidIn()
                 .fluidOut()
-                .fe()
-                .faces(CryoDistillBlockEntity.class, (be, side) -> side != Direction.DOWN)
-                .fluidFaces(
-                        CryoDistillBlockEntity.class, (be, face) -> face.side() != Direction.DOWN);
+                .fe();
     }
 }

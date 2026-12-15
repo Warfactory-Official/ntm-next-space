@@ -20,11 +20,9 @@
 package com.hbmspace.mixin;
 
 import com.hbm.blocks.ModBlockEntities;
-import com.hbm.blocks.machine.storage.CapacitorBlock;
 import com.hbmspace.blockentity.machine.ChungusSpaceBlockEntity;
 import com.hbmspace.blockentity.machine.CondenserPoweredSpaceBlockEntity;
 import com.hbmspace.blockentity.machine.LPW2SpaceBlockEntity;
-import com.hbmspace.blocks.CapacitorBlocksSpace;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -36,15 +34,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(BlockEntityType.class)
 public abstract class MixinBlockEntityType {
-    @Inject(method = "isValid", at = @At("HEAD"), cancellable = true)
-    private void hbmspace$complexCapacitor(BlockState state, CallbackInfoReturnable<Boolean> cir) {
-        if (state.getBlock() instanceof CapacitorBlock
-                && (Object) this == ModBlockEntities.CAPACITOR.get()
-                && state.getBlock() == CapacitorBlocksSpace.CAPACITOR_COMPLEX.get()) {
-            cir.setReturnValue(true);
-        }
-    }
-
     @Inject(method = "create", at = @At("HEAD"), cancellable = true)
     private void hbmspace$lpw2Engine(
             BlockPos pos, BlockState state, CallbackInfoReturnable<BlockEntity> cir) {

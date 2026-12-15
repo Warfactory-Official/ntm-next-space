@@ -30,7 +30,7 @@
       "ingredient": "hbm:circuit_basic"
     }
   ],
-  "order": 110363,
+  "order": 113435,
   "output_items": [
     "hbmspace:machine_rocket_assembly"
   ],

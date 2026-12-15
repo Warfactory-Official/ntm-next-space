@@ -26,7 +26,6 @@ import com.hbm.capability.MachineCaps;
 import com.hbmspace.blockentity.machine.MilkReformerBlockEntity;
 import com.hbmspace.blocks.ModBlockEntitiesSpace;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
@@ -49,9 +48,6 @@ public class MilkReformerBlock extends MultiblockCoreBlock
                 .fluidIn()
                 .fluidOut()
                 .items()
-                .fe()
-                .faces(MilkReformerBlockEntity.class, (be, side) -> side != Direction.DOWN)
-                .fluidFaces(
-                        MilkReformerBlockEntity.class, (be, face) -> face.side() != Direction.DOWN);
+                .fe();
     }
 }

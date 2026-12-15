@@ -64,7 +64,12 @@ public final class SpaceMultiblockItemPreview {
         var data = player.getMainHandItem().get(DataComponents.BLOCK_ENTITY_DATA);
         if (data == null || data.type().onlyOpCanSetNbt() && !player.canUseGameMasterBlocks()) {
             return new MachinePlacementOutline.State(
-                    core, shape, block.placementExtraOutlines(direction), placeable);
+                    core,
+                    shape,
+                    block.placementExtraOutlines(direction),
+                    block.placement().previewColors(),
+                    block.placementPortOutlines(direction),
+                    placeable);
         }
         BlockEntityType<?> type = data.type();
         CompoundTag tag = data.getUnsafe();
@@ -74,7 +79,12 @@ public final class SpaceMultiblockItemPreview {
             int height = tag.getIntOr("height", 0);
             if (height < 0 || (long) core.getY() + height > level.getMaxY()) {
                 return new MachinePlacementOutline.State(
-                        core, shape, block.placementExtraOutlines(direction), false);
+                        core,
+                        shape,
+                        block.placementExtraOutlines(direction),
+                        block.placement().previewColors(),
+                        block.placementPortOutlines(direction),
+                        false);
             }
             shape = Shapes.box(-1D, 0D, -1D, 2D, (double) height + 1D, 2D);
             for (int y = 1; y <= height; y++) {
@@ -90,13 +100,23 @@ public final class SpaceMultiblockItemPreview {
             int[] platforms = tag.getIntArray("platforms").orElse(new int[0]);
             if ((long) core.getY() + spire > level.getMaxY()) {
                 return new MachinePlacementOutline.State(
-                        core, shape, block.placementExtraOutlines(direction), false);
+                        core,
+                        shape,
+                        block.placementExtraOutlines(direction),
+                        block.placement().previewColors(),
+                        block.placementPortOutlines(direction),
+                        false);
             }
             for (int y : platforms) {
                 if ((long) core.getY() + y < level.getMinY()
                         || (long) core.getY() + y > level.getMaxY()) {
                     return new MachinePlacementOutline.State(
-                            core, shape, block.placementExtraOutlines(direction), false);
+                            core,
+                            shape,
+                            block.placementExtraOutlines(direction),
+                            block.placement().previewColors(),
+                            block.placementPortOutlines(direction),
+                            false);
                 }
             }
             RocketAssemblyBlock.visitRaised(core, spire, platforms, cells);
@@ -117,6 +137,11 @@ public final class SpaceMultiblockItemPreview {
                                             world.getZ() - core.getZ()));
         }
         return new MachinePlacementOutline.State(
-                core, shape, block.placementExtraOutlines(direction), placeable);
+                core,
+                shape,
+                block.placementExtraOutlines(direction),
+                block.placement().previewColors(),
+                block.placementPortOutlines(direction),
+                placeable);
     }
 }

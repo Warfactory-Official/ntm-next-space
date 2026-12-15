@@ -30,7 +30,7 @@
       "ingredient": "hbm:circuit_controller_quantum"
     }
   ],
-  "order": 11779,
+  "order": 15107,
   "output_items": [
     "hbmspace:dyson_converter_he"
   ],

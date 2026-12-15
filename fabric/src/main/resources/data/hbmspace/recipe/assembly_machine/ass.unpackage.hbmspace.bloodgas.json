@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 120834,
+  "order": 123906,
   "output_fluids": [
     {
       "type": "hbmspace:bloodgas",

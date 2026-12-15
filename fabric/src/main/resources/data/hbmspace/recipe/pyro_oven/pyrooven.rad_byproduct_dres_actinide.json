@@ -12,7 +12,7 @@
       "ingredient": "hbm:bedrock_ore"
     }
   ],
-  "order": 14230,
+  "order": 13974,
   "output_fluids": [
     {
       "type": "hbm:vitriol",

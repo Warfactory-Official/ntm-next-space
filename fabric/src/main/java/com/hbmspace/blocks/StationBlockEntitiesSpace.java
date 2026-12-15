@@ -24,7 +24,6 @@ import com.hbm.registration.Reg;
 import com.hbmspace.HbmSpace;
 import com.hbmspace.blockentity.machine.GasDockBlockEntity;
 import com.hbmspace.blockentity.machine.HTR3BlockEntity;
-import com.hbmspace.blockentity.machine.HTRF4BlockEntity;
 import com.hbmspace.blockentity.machine.HTRNeoBlockEntity;
 import com.hbmspace.blockentity.machine.OrbitalStationBlockEntity;
 import com.hbmspace.blockentity.machine.OrbitalStationComputerBlockEntity;
@@ -90,16 +89,6 @@ public final class StationBlockEntitiesSpace {
                                     new BlockEntityType<>(
                                             HTR3BlockEntity::new,
                                             Set.of(StationBlocksSpace.MACHINE_HTR3.get()))))
-                    .ticksServerAt(BlockEntityTicks.SERVER_WITH_SOUND)
-                    .ticksClientAt(BlockEntityTicks.CLIENT);
-
-    public static final Reg.BeHandle<HTRF4BlockEntity> HTRF4 =
-            (HbmSpace.REG.<HTRF4BlockEntity>be(
-                            "machine_htrf4",
-                            () ->
-                                    new BlockEntityType<>(
-                                            HTRF4BlockEntity::new,
-                                            Set.of(StationBlocksSpace.MACHINE_HTRF4.get()))))
                     .ticksServerAt(BlockEntityTicks.SERVER_WITH_SOUND)
                     .ticksClientAt(BlockEntityTicks.CLIENT);
 

@@ -1,0 +1,25 @@
+{
+  "content": {
+    "en_us": "Nickel is obtained in the form of pentlandite everywhere in space except Earth. used mostly in the production of [[stainless steel|Stainless Steel]]. Obtained by purifying pentlandite with [[brine|Brine]].",
+    "ru_ru": "Никель добывается в форме пентландита повсюду в космосе, кроме Земли. В основном используется в производстве [[нержавеющей стали|Stainless Steel]]. Получается путем очистки пентландита с помощью [[рассола|Brine]].",
+    "zh_cn": "除去地球外，镍在太空中无处不在。镍多数用于生产[[不锈钢|Stainless Steel]]。可通过使用[[卤水|Brine]]在工业搅拌机内处理镍黄铁矿获得。"
+  },
+  "icon": "hbmspace:ingot_nickel",
+  "name": "Nickel",
+  "title": {
+    "en_us": "Nickel",
+    "ru_ru": "Никель",
+    "zh_cn": "镍"
+  },
+  "trigger": [
+    {
+      "items": "hbmspace:ingot_nickel"
+    },
+    {
+      "items": "hbmspace:plate_nickel"
+    },
+    {
+      "items": "hbmspace:powder_nickel"
+    }
+  ]
+}

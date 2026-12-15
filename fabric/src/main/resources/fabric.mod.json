@@ -12,7 +12,8 @@
   "icon": "hbmspace.png",
   "environment": "*",
   "mixins": [
-    "hbmspace-common.mixins.json"
+    "hbmspace-common.mixins.json",
+    "hbmspace-fabric.mixins.json"
   ],
   "entrypoints": {
     "hbm:addon": [
@@ -33,8 +34,5 @@
     "fabric:resource_load_order": {
       "after": "hbm"
     }
-  },
-  "contributors": [
-    "Mr. Morgan - raw ore sprites and nickel, zinc, australium, niobium and lanthanium ore overlays"
-  ]
+  }
 }

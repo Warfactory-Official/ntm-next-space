@@ -29,7 +29,7 @@
       "ingredient": "hbm:circuit_controller_quantum"
     }
   ],
-  "order": 11781,
+  "order": 15109,
   "output_items": [
     "hbmspace:dyson_converter_anatmogenesis"
   ],

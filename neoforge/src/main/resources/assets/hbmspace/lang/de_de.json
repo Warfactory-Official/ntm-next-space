@@ -261,7 +261,6 @@
   "block.hbmspace.ore_uranium_moho": "Uranerz",
   "block.hbmspace.ore_uranium_mun": "Uranerz",
   "block.hbmspace.ore_uranium_tekto": "Uranerz",
-  "desc.hbmspace.capacitor_complex": "Input: Oben\nOutput: Unten, über Kondensator-Bus",
   "hbmmat.white_phosphorus": "Weißer Phosphor",
   "item.hbmspace.bedrock_ore_fragment_arsenic": "Arsen-Bedrockerzfragment",
   "item.hbmspace.bedrock_ore_fragment_cadmium": "Cadmium-Bedrockerzfragment",

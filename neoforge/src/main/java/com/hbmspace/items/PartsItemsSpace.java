@@ -172,7 +172,7 @@ public final class PartsItemsSpace {
                 BILLET_ES253,
                 BILLET_CN989);
         after("billet_nuclear_waste", BILLET_MENTHOL);
-        after("briquette_wood", WOODEMIUM_BRIQUETTE);
+        after("briquette_peat", WOODEMIUM_BRIQUETTE);
         after("powder_cs137_tiny", POWDER_CN989);
         after("powder_euphemium", POWDER_WD2004_TINY, POWDER_WD2004);
         after("powder_cement", NICKEL_SALTS);

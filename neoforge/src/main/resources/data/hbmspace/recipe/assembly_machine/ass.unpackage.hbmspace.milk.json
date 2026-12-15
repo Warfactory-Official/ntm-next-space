@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 179728,
+  "order": 183312,
   "output_fluids": [
     {
       "type": "hbmspace:milk",

@@ -46,7 +46,6 @@ import com.hbmspace.blockentity.machine.DysonLauncherBlockEntity;
 import com.hbmspace.blockentity.machine.DysonReceiverBlockEntity;
 import com.hbmspace.blockentity.machine.GasDockBlockEntity;
 import com.hbmspace.blockentity.machine.HTR3BlockEntity;
-import com.hbmspace.blockentity.machine.HTRF4BlockEntity;
 import com.hbmspace.blockentity.machine.HTRNeoBlockEntity;
 import com.hbmspace.blockentity.machine.HydroponicBlockEntity;
 import com.hbmspace.blockentity.machine.LPW2SpaceBlockEntity;
@@ -88,7 +87,6 @@ import com.hbmspace.blocks.machine.DysonLauncherBlock;
 import com.hbmspace.blocks.machine.DysonReceiverBlock;
 import com.hbmspace.blocks.machine.GasDockBlock;
 import com.hbmspace.blocks.machine.HTR3Block;
-import com.hbmspace.blocks.machine.HTRF4Block;
 import com.hbmspace.blocks.machine.HTRFNeoBlock;
 import com.hbmspace.blocks.machine.HydrobayEndCell;
 import com.hbmspace.blocks.machine.HydroponicBlock;
@@ -137,7 +135,6 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
             DysonReceiverBlockEntity.class,
             GasDockBlockEntity.class,
             HTR3BlockEntity.class,
-            HTRF4BlockEntity.class,
             HTRNeoBlockEntity.class,
             HydroponicBlockEntity.class,
             LPW2SpaceBlockEntity.class,
@@ -179,7 +176,6 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
             DysonReceiverBlock.class,
             GasDockBlock.class,
             HTR3Block.class,
-            HTRF4Block.class,
             HTRFNeoBlock.class,
             HydrobayEndCell.class,
             HydroponicBlock.class,
@@ -201,59 +197,58 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
 
     public boolean relevant(int kind, BlockState state) {
         switch (kind) {
-            case 40, 41, 42, 44, 45, 51, 71 -> {
+            case 39, 40, 41, 43, 44, 50, 69 -> {
                 boolean result = false;
                 result |= ((TickingEntityBlock) state.getBlock()).bulkTickingRelevant(state);
                 return result;
             }
-            case 43,
-                    47,
+            case 42,
+                    46,
+                    48,
                     49,
-                    50,
+                    51,
                     52,
                     53,
-                    54,
-                    56,
-                    58,
-                    60,
+                    55,
+                    57,
+                    59,
+                    61,
                     62,
                     63,
-                    64,
                     65,
+                    66,
                     67,
                     68,
-                    69,
                     70,
-                    72,
+                    71,
                     73,
                     75,
-                    77,
-                    78,
-                    80 -> {
+                    76,
+                    78 -> {
                 boolean result = false;
                 result |= ((MultiblockCoreBlock) state.getBlock()).bulkCoreRelevant(state);
                 result |= ((TickingEntityBlock) state.getBlock()).bulkTickingRelevant(state);
                 result |= ((CapabilityBlock) state.getBlock()).bulkCapabilityRelevant(state);
                 return result;
             }
-            case 46, 48, 79 -> {
+            case 45, 47, 77 -> {
                 boolean result = false;
                 result |= ((TickingEntityBlock) state.getBlock()).bulkTickingRelevant(state);
                 result |= ((CapabilityBlock) state.getBlock()).bulkCapabilityRelevant(state);
                 return result;
             }
-            case 55, 57, 61, 74, 76 -> {
+            case 54, 56, 60, 72, 74 -> {
                 boolean result = false;
                 result |= ((MultiblockCoreBlock) state.getBlock()).bulkCoreRelevant(state);
                 result |= ((TickingEntityBlock) state.getBlock()).bulkTickingRelevant(state);
                 return result;
             }
-            case 59 -> {
+            case 58 -> {
                 boolean result = false;
                 result |= ((MultiblockCoreBlock) state.getBlock()).bulkCoreRelevant(state);
                 return result;
             }
-            case 66 -> {
+            case 64 -> {
                 boolean result = false;
                 result |= ((MultiblockCellBlock) state.getBlock()).bulkCellRelevant(state);
                 return result;
@@ -266,10 +261,11 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
 
     public boolean cell(int kind, BlockState state) {
         switch (kind) {
-            case 43,
-                    47,
+            case 42,
+                    46,
+                    48,
                     49,
-                    50,
+                    51,
                     52,
                     53,
                     54,
@@ -282,25 +278,23 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     61,
                     62,
                     63,
-                    64,
                     65,
+                    66,
                     67,
                     68,
-                    69,
                     70,
+                    71,
                     72,
                     73,
                     74,
                     75,
                     76,
-                    77,
-                    78,
-                    80 -> {
+                    78 -> {
                 boolean result = false;
                 result |= ((MultiblockCoreBlock) state.getBlock()).bulkSnapshotCell(state);
                 return result;
             }
-            case 66 -> {
+            case 64 -> {
                 boolean result = false;
                 result |= ((MultiblockCellBlock) state.getBlock()).bulkSnapshotCell(state);
                 return result;
@@ -319,10 +313,11 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
             CompoundTag data,
             Consumer<BlockPos> cells) {
         switch (kind) {
-            case 43,
-                    47,
+            case 42,
+                    46,
+                    48,
                     49,
-                    50,
+                    51,
                     52,
                     53,
                     54,
@@ -335,20 +330,18 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     61,
                     62,
                     63,
-                    64,
                     65,
+                    66,
                     67,
                     68,
-                    69,
                     70,
+                    71,
                     72,
                     73,
                     74,
                     75,
                     76,
-                    77,
-                    78,
-                    80 -> {
+                    78 -> {
                 boolean result = false;
                 result |=
                         ((MultiblockCoreBlock) state.getBlock())
@@ -365,10 +358,11 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
     public void blockPublished(
             int kind, ServerLevel level, BlockPos pos, BlockState state, CompoundTag data) {
         switch (kind) {
-            case 43,
-                    47,
+            case 42,
+                    46,
+                    48,
                     49,
-                    50,
+                    51,
                     52,
                     53,
                     54,
@@ -381,20 +375,18 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     61,
                     62,
                     63,
-                    64,
                     65,
+                    66,
                     67,
                     68,
-                    69,
                     70,
+                    71,
                     72,
                     73,
                     74,
                     75,
                     76,
-                    77,
-                    78,
-                    80 -> {
+                    78 -> {
                 ((MultiblockCoreBlock) state.getBlock()).publishBulkCells(level, pos, state, data);
                 return;
             }
@@ -444,8 +436,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     35,
                     36,
                     37,
-                    38,
-                    39 -> {
+                    38 -> {
                 ((MachineBlockEntity) be).clearBulkInventory();
                 return;
             }
@@ -495,8 +486,7 @@ public final class BulkBindings implements com.hbm.world.bulk.BulkBindings {
                     35,
                     36,
                     37,
-                    38,
-                    39 -> {
+                    38 -> {
                 ((MachineBlockEntity) be).forgetBulkDrops();
                 return;
             }

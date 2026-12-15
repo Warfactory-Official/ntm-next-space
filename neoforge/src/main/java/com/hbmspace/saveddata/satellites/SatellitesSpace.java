@@ -136,6 +136,7 @@ public final class SatellitesSpace {
                 ModItems.SATELLITE_PRECISION_LASER);
         satellite(SatelliteType.DETECTOR, 0.1F, 0.2F, 0.3F, ModItems.SATELLITE_DETECTOR);
         satellite(SatelliteType.RAY_SCAN, 0.1F, 0.2F, 0.3F, ModItems.SATELLITE_RAY_SCAN);
+        satellite(SatelliteType.SCIENCE, 0.2F, 0.64F, 0.8F, ModItems.SATELLITE_SCIENCE);
 
         SatelliteDeployment.CARRIED.install(
                 HbmSpace.MOD_ID, List.of(ModDataComponentsSpace.SATELLITE_ORBIT));

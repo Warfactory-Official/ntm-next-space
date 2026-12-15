@@ -33,7 +33,7 @@
       "ingredient": "hbm:circuit_controller_quantum"
     }
   ],
-  "order": 11778,
+  "order": 15106,
   "output_items": [
     "hbmspace:dyson_receiver"
   ],

@@ -1,0 +1,22 @@
+{
+  "content": {
+    "en_us": "Steel mixed with nickel to improve corrosion resistance, space-grade material. Used in most space-grade machinery. Obtained by combining [[steel|hbm:material/steel]] and [[nickel|Nickel]] in a [[blast furnace|hbm:machine/blastfurnace]] or a [[crucible|Crucible]].",
+    "ru_ru": "Сталь, смешанная с никелем для улучшения устойчивости к коррозии, материал космического качества. Используется в большинстве космических приспособлений. Получается путем комбинирования [[стали|hbm:material/steel]] и [[никеля|Nickel]] в [[доменной печи|hbm:machine/blastfurnace]] или [[плавильне|Crucible]].",
+    "zh_cn": "钢与镍的融合大大提高了其抗腐蚀性，使其能应对严酷的太空环境。大多数用于各类型航天级机器上。通过在[[高炉|hbm:machine/blastfurnace]]或[[坩埚|Crucible]]中用[[钢|hbm:material/steel]]和[[镍|Nickel]]混合得到。"
+  },
+  "icon": "hbmspace:ingot_stainless",
+  "name": "Stainless Steel",
+  "title": {
+    "en_us": "Stainless Steel",
+    "ru_ru": "Нержавеющая сталь",
+    "zh_cn": "不锈钢"
+  },
+  "trigger": [
+    {
+      "items": "hbmspace:ingot_stainless"
+    },
+    {
+      "items": "hbmspace:plate_stainless"
+    }
+  ]
+}

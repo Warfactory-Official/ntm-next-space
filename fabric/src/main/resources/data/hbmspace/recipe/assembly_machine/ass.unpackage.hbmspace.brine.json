@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 160772,
+  "order": 163844,
   "output_fluids": [
     {
       "type": "hbmspace:brine",

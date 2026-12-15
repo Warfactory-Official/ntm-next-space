@@ -32,7 +32,7 @@
       "ingredient": "#c:ingots/asbestos"
     }
   ],
-  "order": 22019,
+  "order": 24067,
   "output_fluids": [
     {
       "type": "hbmspace:thorium_bromide",

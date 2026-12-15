@@ -32,7 +32,7 @@
       "ingredient": "hbm:circuit_basic"
     }
   ],
-  "order": 110358,
+  "order": 113430,
   "output_items": [
     "hbmspace:machine_drive_processor"
   ],

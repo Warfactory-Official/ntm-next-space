@@ -19,11 +19,9 @@
 
 package com.hbmspace.compat.computercraft;
 
-import com.hbm.blockentity.machine.storage.CapacitorBlockEntity;
 import com.hbm.compat.computercraft.ComputerCraft;
 import com.hbmspace.blockentity.machine.AirPumpBlockEntity;
 import com.hbmspace.blocks.AtmosphereBlocksSpace;
-import com.hbmspace.blocks.CapacitorBlocksSpace;
 
 public final class SpacePeripherals {
 
@@ -35,6 +33,5 @@ public final class SpacePeripherals {
                 AirPumpPeripheral::new,
                 false,
                 AtmosphereBlocksSpace.AIR_VENT);
-        ComputerCraft.extend(CapacitorBlockEntity.class, CapacitorBlocksSpace.CAPACITOR_COMPLEX);
     }
 }

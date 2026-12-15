@@ -26,7 +26,7 @@
       "ingredient": "hbm:fluid_pack"
     }
   ],
-  "order": 164896,
+  "order": 167968,
   "output_fluids": [
     {
       "type": "hbmspace:sarnusgas",
